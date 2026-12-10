@@ -27,9 +27,9 @@ const PLANS = [
     badge: 'Save up to 10%',
     badgeColor: 'bg-rose-500',
     title: 'Starting from £8',
-    subtitle: 'per 30 min',
+    subtitle: 'per session',
     forLabel: 'For 12 sessions',
-    original: 'Original Price: £9 / 30 min',
+    original: 'Original Price: £9 / session',
     highlight: false,
     features: ['Maths', '12 session bundle', 'Personalised plan', 'Progress reports'],
   },
@@ -37,9 +37,9 @@ const PLANS = [
     badge: 'GCSE Intensive',
     badgeColor: 'bg-blue-600',
     title: 'Starting from £14',
-    subtitle: 'per 30 min',
-    forLabel: 'GCSE Maths Intensive (per 30 min)',
-    original: 'Original Price: £16 / 30 min',
+    subtitle: 'per session',
+    forLabel: 'GCSE Maths Intensive (per session)',
+    original: 'Original Price: £16 / session',
     highlight: true,
     features: ['Year 10 & GCSE focused', 'Past papers & exam technique', 'Timed practice sessions', 'Priority support'],
   },
@@ -60,7 +60,7 @@ export default function CourseFees() {
   useEffect(() => {
     setPageMeta({
       title: 'Course Fees & Pricing | SkillBridge Tutors',
-      description: 'Quality maths tuition at affordable rates. Transparent pricing with no hidden fees. Starting from £8 per 30-minute session with flexible plans.',
+      description: 'Quality maths tuition at affordable rates. Transparent pricing with no hidden fees. Starting from £8 per session with flexible plans.',
       keywords: 'course fees, maths tuition pricing, GCSE tuition cost, online tuition rates, affordable tutoring',
       canonicalUrl: 'https://skillbridgetutors.com/course-fees/'
     })
@@ -92,7 +92,7 @@ export default function CourseFees() {
                   <span className="text-2xl">📚</span> GCSE Maths Tuition and Exam Preparation
                 </h3>
                 <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed">
-                  For students in Year 10 and those sitting their GCSEs, SkillBridge Tutors offers an intensive GCSE package. This includes past papers, timed practice, and exam technique coaching, aligned closely with GCSE board requirements. Their GCSE maths tuition starts from £14 per 30-minute session, with priority support included for students under exam pressure.
+                  For students in Year 10 and those sitting their GCSEs, SkillBridge Tutors offers an intensive GCSE package. This includes past papers, timed practice, and exam technique coaching, aligned closely with GCSE board requirements. Their GCSE maths tuition starts from £14 per session, with priority support included for students under exam pressure.
                 </p>
               </div>
 
@@ -101,7 +101,7 @@ export default function CourseFees() {
                   <span className="text-2xl">✨</span> Affordable, Flexible and Risk-Free
                 </h3>
                 <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed">
-                  SkillBridge Tutors keeps pricing transparent. Standard 30-minute sessions start from £8, with bundle discounts of up to 10% for families booking 12 sessions at once. Every new family can also book one free trial class before enrolling, so there's no pressure to commit upfront. Sessions can be scheduled around school hours, evenings, or weekends, making online maths tuition genuinely flexible for busy households.
+                  SkillBridge Tutors keeps pricing transparent. Standard sessions start from £8 per session, with bundle discounts of up to 10% for families booking 12 sessions at once. Every new family can also book one free trial class before enrolling, so there's no pressure to commit upfront. Sessions can be scheduled around school hours, evenings, or weekends, making online maths tuition genuinely flexible for busy households.
                 </p>
               </div>
             </div>

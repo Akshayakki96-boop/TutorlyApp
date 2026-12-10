@@ -627,10 +627,10 @@ export default function AdminDemo() {
               onChange={(e) => {
                 const startValue = e.target.value
                 setNewSlot((p) => {
-                  // Calculate end time as 1 hour after start time
+                  // Calculate end time as 30 minutes after start time
                   if (startValue) {
                     const startDate = new Date(startValue)
-                    const endDate = new Date(startDate.getTime() + 60 * 60 * 1000)
+                    const endDate = new Date(startDate.getTime() + 30 * 60 * 1000)
                     
                     // Format back to datetime-local format using local time (not UTC)
                     const year = endDate.getFullYear()
@@ -647,7 +647,7 @@ export default function AdminDemo() {
               }}
             />
             <Input
-              label="End Time (Auto-calculated - 1 hour after start, UK timezone)"
+              label="End Time (Auto-calculated - 30 minutes after start, UK timezone)"
               name="slot-end"
               type="datetime-local"
               required

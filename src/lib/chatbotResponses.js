@@ -3,7 +3,7 @@ export function getChatbotResponse(message) {
 
   if (/fee|fees|price|pricing|cost|how much/.test(question)) {
     return {
-      text: 'Standard 30-minute maths sessions start from £8 when booking 12 sessions. GCSE Maths Intensive starts from £14 per 30-minute session, and a free trial class is available before enrolling.',
+      text: 'Standard maths sessions start from £8 per session when booking 12 sessions. GCSE Maths Intensive starts from £14 per session, and a free trial class is available before enrolling.',
       link: { label: 'See course fees and offers', href: '/course-fees' }
     }
   }

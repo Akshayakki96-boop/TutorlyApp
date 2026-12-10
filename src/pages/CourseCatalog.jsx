@@ -12,8 +12,8 @@ const COURSES = [
     grades: 'Year 1–6',
     level: 'Primary',
     duration: '30 min / session',
-    price: 'From £8 / 30 min',
-    originalPrice: '£9 / 30 min',
+    price: 'From £8 / session',
+    originalPrice: '£9 / session',
     rating: 4.9,
     reviews: 48,
     icon: '📐',
@@ -28,8 +28,8 @@ const COURSES = [
     grades: 'Year 7–10',
     level: 'Secondary',
     duration: '30 min / session',
-    price: 'From £8 / 30 min',
-    originalPrice: '£9 / 30 min',
+    price: 'From £8 / session',
+    originalPrice: '£9 / session',
     rating: 4.9,
     reviews: 62,
     icon: '📐',
@@ -44,8 +44,8 @@ const COURSES = [
     grades: 'Year 10',
     level: 'GCSE',
     duration: '30 min / session',
-    price: 'From £14 / 30 min',
-    originalPrice: 'From £16 / 30 min',
+    price: 'From £14 / session',
+    originalPrice: 'From £16 / session',
     rating: 4.9,
     reviews: 53,
     icon: '🏆',
@@ -76,7 +76,7 @@ const WHY_CHOOSE = [
   },
   {
     title: 'Affordable pricing',
-    description: '30-minute lessons start from £8, with bundle discounts for families who book multiple sessions.',
+    description: 'Lessons start from £8 per session, with bundle discounts for families who book multiple sessions.',
     icon: '💷',
   },
 ]
@@ -202,7 +202,7 @@ export default function CourseCatalog() {
               </div>
             </div>
             <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">
-              30-minute lessons start from £8, bundle discounts are available, and every family can begin with a free trial class before enrolling.
+              Lessons start from £8 per session, bundle discounts are available, and every family can begin with a free trial class before enrolling.
             </p>
           </div>
 

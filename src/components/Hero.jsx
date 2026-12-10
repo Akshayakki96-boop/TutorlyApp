@@ -4,7 +4,7 @@ const STATS = [
   { value: 'Free',  label: 'Trial Class — No Commitment', icon: '🎁' },
   { value: '1:1',   label: 'Personal Tutor Attention',    icon: '👨‍🏫' },
   { value: 'Yr 1–GCSE', label: 'All Year Groups Covered', icon: '🎓' },
-  { value: '£8',    label: 'Starting Per 30-Min Session', icon: '💷' },
+  { value: '£8',    label: 'Starting Per Session',        icon: '💷' },
 ]
 
 const TUTOR_HIGHLIGHTS = [
@@ -75,7 +75,7 @@ export default function Hero() {
 
             {/* Price badge */}
             <div className="inline-flex items-center gap-2 bg-green-500/20 border border-green-400/30 backdrop-blur-sm px-5 py-2.5 rounded-full mb-8">
-              <span className="text-green-300 text-lg font-bold">💷 Sessions starting from £8.00 per 30 minutes</span>
+              <span className="text-green-300 text-lg font-bold">💷 Sessions starting from £8.00 per session</span>
             </div>
 
             {/* CTAs */}
@@ -165,7 +165,7 @@ export default function Hero() {
               <div className="absolute top-1/2 -right-6 -translate-y-1/2 bg-white rounded-xl px-4 py-3 shadow-xl text-center border border-slate-200">
                 <p className="text-slate-500 text-xs font-medium">From</p>
                 <p className="font-heading font-extrabold text-brand-600 text-2xl leading-none">£8</p>
-                <p className="text-slate-500 text-xs font-medium">/ 30 min session</p>
+                <p className="text-slate-500 text-xs font-medium">/ session</p>
               </div>
             </div>
           </div>

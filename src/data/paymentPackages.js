@@ -3,10 +3,10 @@
 // marketing rates shown on the Fees / Course Fees pages.
 //
 // Calculated totals (confirm/adjust before going live):
-// - 12-Session Bundle: 12 sessions x GBP 8/hour (discounted rate) = GBP 96.
-// - GCSE Intensive Bundle: 12 sessions x GBP 14/hour = GBP 168.
+// - 12-Session Bundle: 12 sessions x GBP 8 per 30-minute session = GBP 96.
+// - GCSE Intensive Bundle: 12 sessions x GBP 14 per 30-minute session = GBP 168.
 // - Quarterly Plan: assumes a 1 session/week cadence (~4 sessions/month) at the
-//   GBP 8/hour standard rate, i.e. 2 paid months x GBP 32 = GBP 64, with the
+//   GBP 8 per 30-minute session standard rate, i.e. 2 paid months x GBP 32 = GBP 64, with the
 //   3rd month free. Adjust `amount` if your actual session cadence differs.
 export const PAYMENT_CURRENCY = 'GBP'
 
@@ -14,13 +14,13 @@ export const PAYMENT_PACKAGES = [
   {
     id: 'bundle12',
     label: '12-Session Bundle',
-    description: '12 standard maths sessions at the discounted £8/hour rate',
+    description: '12 standard 30-minute maths sessions at the discounted £8 per session rate',
     amount: 96,
   },
   {
     id: 'gcseIntensive',
     label: 'GCSE Intensive Bundle',
-    description: '12 GCSE Intensive sessions at £14/hour',
+    description: '12 GCSE Intensive 30-minute sessions at £14 per session',
     amount: 168,
   },
   {

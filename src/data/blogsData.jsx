@@ -54,7 +54,7 @@ export const BLOGS = [
       },
       {
         "type": "paragraph",
-        "text": "On fees, SkillBridge Tutors keeps things fairly straightforward. They offer affordable hourly rates, plus flexible packages and discounted bundles for families who want ongoing support rather than one off sessions. Before you commit to anything, there's a free trial class. Which matters, honestly, because not every tutor suits every student, and you shouldn't have to pay to find that out."
+        "text": "On fees, SkillBridge Tutors keeps things fairly straightforward. They offer affordable rates for 30-minute sessions, plus flexible packages and discounted bundles for families who want ongoing support rather than one off sessions. Before you commit to anything, there's a free trial class. Which matters, honestly, because not every tutor suits every student, and you shouldn't have to pay to find that out."
       },
       {
         "type": "heading",
@@ -145,7 +145,7 @@ export const BLOGS = [
       },
       {
         "type": "paragraph",
-        "text": "Cost is always a factor, and fair enough. SkillBridge Tutors offers affordable hourly rates, along with flexible packages and discounted bundles for families who want ongoing sessions rather than one-off lessons. They also give one free trial class before you commit to anything. This matters more than people think. A trial session lets you see if the tutor and your child actually click before any money changes hands."
+        "text": "Cost is always a factor, and fair enough. SkillBridge Tutors offers affordable rates for 30-minute sessions, along with flexible packages and discounted bundles for families who want ongoing sessions rather than one-off lessons. They also give one free trial class before you commit to anything. This matters more than people think. A trial session lets you see if the tutor and your child actually click before any money changes hands."
       },
       {
         "type": "heading",
@@ -273,7 +273,7 @@ export const BLOGS = [
             "href": "https://skillbridgetutors.com/courses"
           },
           {
-            "text": " through SkillBridge start from £8 per hour for a 12-session bundle, with a slightly higher rate of £14 per hour for the GCSE Intensive package, which includes past papers and timed practice. There is also one free trial class before anyone commits, so families can assess whether the teaching style suits the student without pressure."
+            "text": " through SkillBridge start from £8 per 30-minute session for a 12-session bundle, with a slightly higher rate of £14 per 30-minute session for the GCSE Intensive package, which includes past papers and timed practice. There is also one free trial class before anyone commits, so families can assess whether the teaching style suits the student without pressure."
           }
         ]
       },
@@ -389,7 +389,7 @@ export const BLOGS = [
         "type": "richText",
         "segments": [
           {
-            "text": "Sessions start from £8 per hour, based on pricing listed on the SkillBridge Tutors site, with discounted bundles for multiple sessions and a free trial class before enrollment. This combination of qualified tutors, fair pricing and flexible scheduling is why many parents describe SkillBridge Tutors as home to some of the "
+            "text": "30-minute sessions start from £8, based on pricing listed on the SkillBridge Tutors site, with discounted bundles for multiple sessions and a free trial class before enrollment. This combination of qualified tutors, fair pricing and flexible scheduling is why many parents describe SkillBridge Tutors as home to some of the "
           },
           {
             "text": "best maths tutors online",

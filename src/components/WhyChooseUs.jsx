@@ -38,7 +38,7 @@ const REASONS = [
   {
     icon: '💷',
     title: 'Affordable Tuition',
-    desc: 'Sessions start from £8 per hour, with bundle discounts available for families booking multiple lessons.',
+    desc: '30-minute sessions start from £8, with bundle discounts available for families booking multiple lessons.',
     gradient: 'from-teal-500 to-green-500',
   },
   {

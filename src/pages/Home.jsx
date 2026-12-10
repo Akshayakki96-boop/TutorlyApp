@@ -100,7 +100,7 @@ export default function Home() {
   useEffect(() => {
     setPageMeta({
       title: "Maths Tuition | UK's Trusted Online Tuition Platform",
-      description: "Expert online maths tuition for Year 1 to GCSE with personalised support, affordable lessons from £8 per hour and a free trial class.",
+      description: "Expert online maths tuition for Year 1 to GCSE with personalised support, affordable 30-minute lessons from £8 and a free trial class.",
       canonicalUrl: 'https://skillbridgetutors.com/',
       keywords: 'online maths tuition, maths tutor, online maths tutor, maths tuition UK'
     })

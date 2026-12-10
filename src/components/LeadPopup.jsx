@@ -64,10 +64,11 @@ export default function LeadPopup() {
     Swal.fire({ title: 'Processing…', text: 'Saving your enquiry and sending confirmation', allowOutsideClick: false, didOpen: () => Swal.showLoading() })
 
     try {
-      await apiRequest('/api/leads', {
+      // Lead submission from the popup is currently disabled.
+      /* await apiRequest('/api/leads', {
         method: 'POST',
         body: JSON.stringify(payload),
-      })
+      }) */
 
       // Notify admin
       emailjs.sendForm('service_9g63c7d', 'template_yzrpqsb', formRef.current, 'qCaCx47HrSPJ9YwIO')

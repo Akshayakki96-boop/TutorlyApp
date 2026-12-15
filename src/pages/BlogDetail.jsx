@@ -5,6 +5,7 @@ import Chatbot from '../components/Chatbot'
 import FAQAccordion from '../components/FAQAccordion'
 import SchemaMarkup from '../components/SchemaMarkup'
 import { createBlogSchema } from '../data/pageSchemas'
+import { getSimilarBlogs } from '../data/similarBlogs'
 
 export default function BlogDetail() {
   const { slug } = useParams()
@@ -49,6 +50,7 @@ export default function BlogDetail() {
 
   const faqBlock = post.content.find(block => typeof block !== 'string' && block.type === 'faq')
   const blogSchema = createBlogSchema({ post, faqs: faqBlock ? faqBlock.faqs : [] })
+  const similarBlogs = getSimilarBlogs(post.slug)
 
   return (
     <>
@@ -146,14 +148,28 @@ export default function BlogDetail() {
               <img src={post.image} alt={post.imageAlt || post.title} className={post.imageFit === 'full' ? 'w-full h-auto' : 'w-full h-72 object-cover'} />
             </div>
 
-            <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 shadow-sm">
-              <h2 className="font-heading text-2xl font-bold mb-4 text-slate-900 dark:text-white">What to do next</h2>
-              <ul className="space-y-3 text-slate-600 dark:text-slate-300">
-                <li>• Apply these tips in your next revision session and track progress weekly.</li>
-                <li>• Focus on the subjects that feel hardest first, then build confidence with easier topics.</li>
-                <li>• Book a free demo to get a personalised study plan from our expert tutors.</li>
-              </ul>
-            </div>
+            {similarBlogs.length > 0 && (
+              <section aria-labelledby="similar-blogs-heading" className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 shadow-sm">
+                <p className="text-xs uppercase tracking-[0.28em] text-blue-600 dark:text-blue-300 mb-3">Keep exploring</p>
+                <h2 id="similar-blogs-heading" className="font-heading text-2xl font-bold mb-4 text-slate-900 dark:text-white">Similar blogs</h2>
+                <p className="text-slate-600 dark:text-slate-300 mb-6">Explore more practical advice and ideas for building confidence in maths.</p>
+                <div className="space-y-5">
+                  {similarBlogs.map(similarBlog => (
+                    <article key={similarBlog.slug}>
+                      <a
+                        href={`/blogs/${similarBlog.slug}/`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-heading font-semibold text-blue-600 dark:text-blue-400 underline underline-offset-4 hover:text-blue-800 dark:hover:text-blue-300 transition-colors"
+                      >
+                        {similarBlog.title}
+                      </a>
+                      <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{similarBlog.excerpt}</p>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
           </article>
 
           <aside className="space-y-6">

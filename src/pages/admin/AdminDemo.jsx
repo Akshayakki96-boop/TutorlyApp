@@ -10,7 +10,13 @@ export default function AdminDemo() {
   const [bookingStatus, setBookingStatus] = useState('All')
   const [loadingSlots, setLoadingSlots] = useState(false)
   const [loadingBookings, setLoadingBookings] = useState(false)
-  const [newSlot, setNewSlot] = useState({ startTime: '', endTime: '', isAvailable: true })
+  const [newSlot, setNewSlot] = useState({
+    startDate: '',
+    startHour: '',
+    startMinute: '',
+    startPeriod: '',
+    isAvailable: true,
+  })
   const [creatingSlot, setCreatingSlot] = useState(false)
   const [updatingSlotId, setUpdatingSlotId] = useState(null)
   const [teacherCheck, setTeacherCheck] = useState({ slotId: '', subject: '' })
@@ -64,15 +70,53 @@ export default function AdminDemo() {
     return local.toISOString().slice(0, 16)
   }
 
-  function toUtcIso(localDateTime) {
-    if (!localDateTime) return ''
-    const date = new Date(localDateTime)
-    if (Number.isNaN(date.getTime())) return ''
-    return date.toISOString()
+  function toLocalDateTime(date, hour, minute, period) {
+    if (!date || !hour || !minute || !period) return ''
+
+    const hour24 = (Number(hour) % 12) + (period === 'PM' ? 12 : 0)
+    return `${date}T${String(hour24).padStart(2, '0')}:${minute}`
+  }
+
+  function addMinutesToLocalDateTime(value, minutesToAdd) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value)
+    if (!match) return ''
+
+    const [, year, month, day, hour, minute] = match
+    const totalMinutes = Number(hour) * 60 + Number(minute) + minutesToAdd
+    const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day) + Math.floor(totalMinutes / 1440)))
+    const endMinutes = totalMinutes % 1440
+    const endHour = Math.floor(endMinutes / 60)
+    const endMinute = endMinutes % 60
+
+    return `${date.toISOString().slice(0, 10)}T${String(endHour).padStart(2, '0')}:${String(endMinute).padStart(2, '0')}`
+  }
+
+  function formatLocalDateTime(value) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value)
+    if (!match) return ''
+
+    const [, year, month, day, hour, minute] = match
+    const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)))
+    const dateLabel = new Intl.DateTimeFormat('en-GB', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(date)
+    const hour24 = Number(hour)
+    const hour12 = hour24 % 12 || 12
+    const period = hour24 < 12 ? 'AM' : 'PM'
+
+    return `${dateLabel}, ${hour12}:${minute} ${period}`
   }
 
   function formatDateTime(value) {
     if (!value) return '—'
+
+    const localDateTime = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/.exec(String(value))
+    if (localDateTime) {
+      return formatLocalDateTime(`${localDateTime[1]}T${localDateTime[2]}:${localDateTime[3]}`)
+    }
 
     const date = new Date(value)
     if (Number.isNaN(date.getTime())) return String(value)
@@ -200,16 +244,24 @@ export default function AdminDemo() {
     setCreatingSlot(true)
 
     try {
+      const startTime = toLocalDateTime(
+        newSlot.startDate,
+        newSlot.startHour,
+        newSlot.startMinute,
+        newSlot.startPeriod
+      )
+      const endTime = addMinutesToLocalDateTime(startTime, 30)
+
       await apiRequest('/api/demo/admin/slots', {
         method: 'POST',
         body: JSON.stringify({
-          startTime: toUtcIso(newSlot.startTime),
-          endTime: toUtcIso(newSlot.endTime),
+          startTime,
+          endTime,
           isAvailable: Boolean(newSlot.isAvailable),
         }),
       })
       setMessage('New demo slot created successfully.')
-      setNewSlot({ startTime: '', endTime: '', isAvailable: true })
+      setNewSlot({ startDate: '', startHour: '', startMinute: '', startPeriod: '', isAvailable: true })
       await loadSlots()
     } catch (err) {
       setError(err.message || 'Failed to create slot.')
@@ -545,7 +597,7 @@ export default function AdminDemo() {
   return (
     <section>
       <h1 className="text-3xl font-black text-slate-900">Demo Management</h1>
-      <p className="mt-2 text-slate-600">Manage slots, availability, teacher mapping, and bookings using /api/demo/admin/* endpoints. All times displayed and managed in UK timezone (Europe/London).</p>
+      <p className="mt-2 text-slate-600">Manage slots, availability, teacher mapping, and bookings using /api/demo/admin/* endpoints. New slot times are saved exactly as selected without timezone conversion.</p>
 
       {error && <p className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>}
       {message && <p className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{message}</p>}
@@ -619,43 +671,62 @@ export default function AdminDemo() {
           <h2 className="text-lg font-bold text-slate-900">Create Slot</h2>
           <div className="mt-3 space-y-3">
             <Input
-              label="Start Time (UK timezone)"
+              label="Start Date (UK date)"
               name="slot-start"
-              type="datetime-local"
+              type="date"
               required
-              value={newSlot.startTime}
-              onChange={(e) => {
-                const startValue = e.target.value
-                setNewSlot((p) => {
-                  // Calculate end time as 30 minutes after start time
-                  if (startValue) {
-                    const startDate = new Date(startValue)
-                    const endDate = new Date(startDate.getTime() + 30 * 60 * 1000)
-                    
-                    // Format back to datetime-local format using local time (not UTC)
-                    const year = endDate.getFullYear()
-                    const month = String(endDate.getMonth() + 1).padStart(2, '0')
-                    const day = String(endDate.getDate()).padStart(2, '0')
-                    const hours = String(endDate.getHours()).padStart(2, '0')
-                    const minutes = String(endDate.getMinutes()).padStart(2, '0')
-                    const endTimeValue = `${year}-${month}-${day}T${hours}:${minutes}`
-                    
-                    return { ...p, startTime: startValue, endTime: endTimeValue }
-                  }
-                  return { ...p, startTime: startValue }
-                })
-              }}
+              value={newSlot.startDate}
+              onChange={(e) => setNewSlot((p) => ({ ...p, startDate: e.target.value }))}
             />
-            <Input
-              label="End Time (Auto-calculated - 30 minutes after start, UK timezone)"
-              name="slot-end"
-              type="datetime-local"
-              required
-              disabled
-              readOnly
-              value={newSlot.endTime}
-              className="bg-slate-100 cursor-not-allowed opacity-70"
-            />
+            <fieldset>
+              <legend className="mb-1 block text-sm font-semibold text-slate-700">Start Time</legend>
+              <div className="grid grid-cols-3 gap-2">
+                <select
+                  aria-label="Start hour"
+                  required
+                  value={newSlot.startHour}
+                  onChange={(e) => setNewSlot((p) => ({ ...p, startHour: e.target.value }))}
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-blue-500 focus:outline-none"
+                >
+                  <option value="">Hour</option>
+                  {Array.from({ length: 12 }, (_, index) => String(index + 1)).map((hour) => (
+                    <option key={hour} value={hour}>{hour}</option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Start minute"
+                  required
+                  value={newSlot.startMinute}
+                  onChange={(e) => setNewSlot((p) => ({ ...p, startMinute: e.target.value }))}
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-blue-500 focus:outline-none"
+                >
+                  <option value="">Minute</option>
+                  {Array.from({ length: 60 }, (_, index) => String(index).padStart(2, '0')).map((minute) => (
+                    <option key={minute} value={minute}>{minute}</option>
+                  ))}
+                </select>
+                <select
+                  aria-label="AM or PM"
+                  required
+                  value={newSlot.startPeriod}
+                  onChange={(e) => setNewSlot((p) => ({ ...p, startPeriod: e.target.value }))}
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-blue-500 focus:outline-none"
+                >
+                  <option value="">AM/PM</option>
+                  <option value="AM">AM</option>
+                  <option value="PM">PM</option>
+                </select>
+              </div>
+            </fieldset>
+            <div>
+              <span className="mb-1 block text-sm font-semibold text-slate-700">End Time (30 minutes after start)</span>
+              <output className="block min-h-10 rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-slate-700">
+                {formatLocalDateTime(addMinutesToLocalDateTime(
+                  toLocalDateTime(newSlot.startDate, newSlot.startHour, newSlot.startMinute, newSlot.startPeriod),
+                  30
+                )) || 'Select a start date and time'}
+              </output>
+            </div>
             <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
               <input
                 type="checkbox"

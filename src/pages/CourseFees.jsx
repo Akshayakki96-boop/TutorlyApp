@@ -34,6 +34,17 @@ const PLANS = [
     features: ['Maths', '12 session bundle', 'Personalised plan', 'Progress reports'],
   },
   {
+    badge: '🎉 FIRST-TIME OFFER',
+    badgeColor: 'bg-gradient-to-r from-amber-500 to-orange-500',
+    title: '24 Sessions',
+    subtitle: '£192 total',
+    forLabel: '12 extra sessions FREE for first-time students',
+    original: '24 sessions at £8 per session',
+    highlight: false,
+    isPromo: true,
+    features: ['24 standard maths sessions', '12 additional sessions free on your first bundle', 'Personalised plan', 'Progress reports'],
+  },
+  {
     badge: 'GCSE Intensive',
     badgeColor: 'bg-blue-600',
     title: 'Starting from £14',
@@ -42,17 +53,6 @@ const PLANS = [
     original: 'Original Price: £16 / session',
     highlight: true,
     features: ['Year 10 & GCSE focused', 'Past papers & exam technique', 'Timed practice sessions', 'Priority support'],
-  },
-  {
-    badge: '🎉 LIMITED OFFER',
-    badgeColor: 'bg-gradient-to-r from-amber-500 to-orange-500',
-    title: 'Pay 2 Months',
-    subtitle: 'Get 1 FREE',
-    forLabel: '3 months of tuition for the price of 2',
-    original: '33% discount on quarterly packages',
-    highlight: false,
-    isPromo: true,
-    features: ['3 months of lessons', 'Unlimited flexibility', 'One free month included', 'Priority booking slots'],
   },
 ]
 
@@ -202,10 +202,10 @@ export default function CourseFees() {
               </p>
               <div className="text-center">
                 <p className="text-lg font-bold bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent mb-3">
-                  ✨ LIMITED TIME OFFER ✨
+                  ✨ FIRST-TIME STUDENT OFFER ✨
                 </p>
                 <p className="text-sm font-semibold text-orange-700 dark:text-orange-300 mb-4">
-                  Pay for 2 months of tuition and receive the 3rd month completely FREE! That's a 33% discount on your quarterly package.
+                  Book 24 sessions for £192 and get 12 additional sessions FREE with your first bundle.
                 </p>
                 <p className="text-sm text-slate-500 dark:text-slate-400">
                   🎁 <strong>One FREE trial class</strong> available before enrollment — no commitment required

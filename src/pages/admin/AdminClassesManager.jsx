@@ -23,6 +23,7 @@ export default function AdminClassesManager() {
   const [rescheduleModal, setRescheduleModal] = useState(null)
   const [rescheduleData, setRescheduleData] = useState({ startTime: '', endTime: '', reason: '' })
   const [rescheduling, setRescheduling] = useState(false)
+  const [recordingSessionClassId, setRecordingSessionClassId] = useState(null)
   useAutoDismiss(error, () => setError(''))
   useAutoDismiss(success, () => setSuccess(''))
 
@@ -34,7 +35,7 @@ export default function AdminClassesManager() {
     try {
       setLoading(true)
       setError('')
-      const response = await apiRequest('/api/admin/scheduling/regular-classes')
+      const response = await apiRequest('/api/admin/scheduling/regular-classes', { cache: 'no-store' })
       setClasses(response || [])
     } catch (err) {
       console.error('Failed to load classes:', err)
@@ -120,6 +121,31 @@ export default function AdminClassesManager() {
     }
   }
 
+  async function handleRecordCompletedSession(classItem) {
+    const classId = classItem.classId || classItem.id
+    try {
+      setRecordingSessionClassId(classId)
+      setError('')
+      const attendance = await apiRequest(`/api/admin/scheduling/regular-classes/${classId}/complete-session`, {
+        method: 'POST',
+      })
+      setClasses((current) => current.map((item) =>
+        (item.classId || item.id) === classId
+          ? {
+              ...item,
+              completedSessions: (Number(item.completedSessions) || 0) + 1,
+              lastCompletedAt: attendance.attendedAt,
+            }
+          : item
+      ))
+      setSuccess('Completed session recorded. The student session balance has been updated.')
+    } catch (err) {
+      setError(err.message || 'Failed to record this completed session.')
+    } finally {
+      setRecordingSessionClassId(null)
+    }
+  }
+
   function handleLogout() {
     clearAuth()
     navigate('/admin/login', { replace: true })
@@ -138,7 +164,7 @@ export default function AdminClassesManager() {
             <div>
               <p className="text-white/70 text-sm">Admin Portal</p>
               <h1 className="font-heading text-2xl md:text-3xl font-bold mt-1">Manage Classes</h1>
-              <p className="text-white/70 text-sm mt-1">View and reschedule classes as needed</p>
+              <p className="text-white/70 text-sm mt-1">Manage recurring classes and record sessions after teachers confirm completion</p>
             </div>
             <div className="flex gap-3">
               <button
@@ -237,6 +263,10 @@ export default function AdminClassesManager() {
                           <span className="font-semibold">🔄 Pattern:</span>{' '}
                           {classItem.recurrencePattern || 'Weekly'}
                         </p>
+                        <p>
+                          <span className="font-semibold">✅ Sessions completed:</span>{' '}
+                          {classItem.completedSessions ?? 0}
+                        </p>
                         {classItem.status && (
                           <p>
                             <span className="font-semibold">Status:</span>{' '}
@@ -287,7 +317,23 @@ export default function AdminClassesManager() {
                     </div>
                   </div>
 
-                  <div className="mt-6 flex gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
+                  <div className="mt-6 flex flex-col sm:flex-row gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
+                    <button
+                      onClick={() => handleRecordCompletedSession(classItem)}
+                      disabled={
+                        recordingSessionClassId === (classItem.classId || classItem.id) ||
+                        classItem.status === 'Completed' ||
+                        classItem.status === 'Cancelled' ||
+                        new Date(classItem.endTime) > new Date()
+                      }
+                      className="flex-1 px-4 py-2 rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm"
+                    >
+                      {recordingSessionClassId === (classItem.classId || classItem.id)
+                        ? 'Recording...'
+                        : classItem.status === 'Completed'
+                          ? 'Class ended'
+                          : '✓ Record completed session'}
+                    </button>
                     <button
                       onClick={() => openRescheduleModal(classItem)}
                       className="flex-1 px-4 py-2 rounded-lg bg-amber-600 text-white font-medium hover:bg-amber-700 transition-colors text-sm"

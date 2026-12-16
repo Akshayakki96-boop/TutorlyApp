@@ -14,7 +14,7 @@ export default function TutorDashboard() {
 
   useEffect(() => {
     let alive = true
-    apiRequest('/api/teachers/dashboard')
+    apiRequest('/api/teachers/dashboard', { cache: 'no-store' })
       .then((result) => {
         if (alive) setDashboard(result)
       })
@@ -216,7 +216,11 @@ export default function TutorDashboard() {
                         <td className="py-3 pr-4 text-xs text-slate-600 dark:text-slate-400">{s.subject || '—'}</td>
                         <td className="py-3 pr-4">
                           <div className="flex items-center gap-2">
-                            <span className="text-xs text-slate-500">{s.totalClasses} classes</span>
+                            <span className="text-xs text-slate-500">
+                              {s.studentId != null
+                                ? `${s.completedSessions ?? 0} completed sessions`
+                                : `${s.totalClasses} demo bookings`}
+                            </span>
                           </div>
                         </td>
                         <td className="py-3">

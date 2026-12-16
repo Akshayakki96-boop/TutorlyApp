@@ -12,9 +12,6 @@ export default function StudentDashboard() {
   const [payments, setPayments] = useState([])
   const [dashboard, setDashboard] = useState(null)
   const [loadingDashboard, setLoadingDashboard] = useState(true)
-  const [paymentDueDate, setPaymentDueDate] = useState(null)
-  const [isPaymentDue, setIsPaymentDue] = useState(false)
-  const [showAlternativePayment, setShowAlternativePayment] = useState(false)
   const [paymentForm, setPaymentForm] = useState({ packageId: PAYMENT_PACKAGES[0].id })
   const [loadingPayments, setLoadingPayments] = useState(false)
   const [paying, setPaying] = useState(false)
@@ -28,7 +25,7 @@ export default function StudentDashboard() {
     setStudent(currentStudent)
 
     let alive = true
-    apiRequest('/api/students/dashboard')
+    apiRequest('/api/students/dashboard', { cache: 'no-store' })
       .then((result) => {
         if (!alive) return
         setDashboard(result)
@@ -130,6 +127,13 @@ export default function StudentDashboard() {
 
       setSuccess('Payment received successfully. Thank you!')
       await loadPayments(studentId)
+      try {
+        const updatedDashboard = await apiRequest('/api/students/dashboard', { cache: 'no-store' })
+        setDashboard(updatedDashboard)
+        setStudent(updatedDashboard)
+      } catch (refreshError) {
+        setError(`Payment received, but session balance could not refresh: ${refreshError.message || 'Please reload the dashboard.'}`)
+      }
     } catch (err) {
       // Payment was accepted by Razorpay but we could not verify it with our backend.
       // Do not auto-cancel the order here: the charge may have actually succeeded,
@@ -147,7 +151,7 @@ export default function StudentDashboard() {
 
   const stats = useMemo(() => [
     { label: 'Total Classes', value: dashboard?.totalClasses ?? 0, icon: '📅', tone: 'from-blue-500 to-cyan-500' },
-    { label: 'Completed', value: dashboard?.completedClasses ?? 0, icon: '✅', tone: 'from-violet-500 to-purple-500' },
+    { label: 'Sessions completed', value: dashboard?.completedSessions ?? dashboard?.completedClasses ?? 0, icon: '✅', tone: 'from-violet-500 to-purple-500' },
     { label: 'Upcoming', value: dashboard?.upcomingClasses ?? 0, icon: '📈', tone: 'from-emerald-500 to-teal-500' },
     { label: 'Subject', value: 'Maths', icon: '📚', tone: 'from-amber-500 to-orange-500' },
   ], [dashboard])
@@ -263,12 +267,20 @@ export default function StudentDashboard() {
                 <span className="rounded-full bg-slate-200 px-3 py-1 text-xs font-bold text-slate-700 dark:bg-slate-700 dark:text-slate-200">{payments.length} records</span>
               </div>
 
-              {isPaymentDue ? (
+              {loadingDashboard || !dashboard ? (
+                <p className="text-sm text-slate-500 dark:text-slate-400">
+                  {loadingDashboard ? 'Loading your session balance...' : 'Your session balance is unavailable. Please reload the dashboard before making a payment.'}
+                </p>
+              ) : dashboard.isPaymentDue ? (
                 <form onSubmit={handlePayNow} className="space-y-4">
                   <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 dark:border-amber-900/60 dark:bg-amber-900/20">
-                    <p className="text-sm font-semibold text-amber-800 dark:text-amber-200">⚠️ Payment Due Soon</p>
+                    <p className="text-sm font-semibold text-amber-800 dark:text-amber-200">
+                      ⚠️ {dashboard.paidSessions > 0 ? 'Renewal payment due soon' : 'Choose a session package'}
+                    </p>
                     <p className="text-xs text-amber-700 dark:text-amber-300 mt-1">
-                      Your payment is due on {paymentDueDate?.toLocaleDateString()}
+                      {dashboard.paidSessions > 0
+                        ? `You have completed ${dashboard.completedSessions} sessions and have ${dashboard.remainingSessions} remaining. You can renew when 4 sessions remain.`
+                        : 'No paid session package is active. Select a package to get started.'}
                     </p>
                   </div>
 
@@ -292,56 +304,13 @@ export default function StudentDashboard() {
                   <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-900/60 dark:bg-emerald-900/20">
                     <p className="text-sm font-semibold text-emerald-800 dark:text-emerald-200">✓ Payment Status</p>
                     <p className="text-xs text-emerald-700 dark:text-emerald-300 mt-1">
-                      No payment due at this time. Your admin will notify you when payment is required.
+                      {`Payment received. You have completed ${dashboard.completedSessions} sessions and have ${dashboard.remainingSessions} remaining. The renewal option will appear when 4 sessions remain.`}
                     </p>
                   </div>
 
-                  {!showAlternativePayment ? (
-                    <div className="space-y-2.5">
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
-                        To request a session or ask about payment, contact your admin:
-                      </p>
-                      <a 
-                        href="mailto:info@skillbridgetutors.com" 
-                        className="inline-flex w-full items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 dark:border-blue-900/60 dark:bg-blue-900/20 dark:text-blue-200"
-                      >
-                        📧 info@skillbridgetutors.com
-                      </a>
-                      <button 
-                        type="button"
-                        onClick={() => setShowAlternativePayment(true)}
-                        className="w-full rounded-xl border border-violet-200 bg-violet-50 px-4 py-2 text-xs font-semibold text-violet-700 hover:bg-violet-100 dark:border-violet-900/60 dark:bg-violet-900/20 dark:text-violet-200"
-                      >
-                        💳 Make a payment
-                      </button>
-                    </div>
-                  ) : (
-                    <form onSubmit={handlePayNow} className="space-y-3">
-                      <div>
-                        <label className="mb-2 block text-xs font-semibold text-slate-700 dark:text-slate-200">Package</label>
-                        <select value={paymentForm.packageId} onChange={(e) => setPaymentForm((prev) => ({ ...prev, packageId: e.target.value }))} className="input-field text-sm">
-                          {PAYMENT_PACKAGES.map((pkg) => (
-                            <option key={pkg.id} value={pkg.id}>
-                              {pkg.label} — £{pkg.amount}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-
-                      <div className="flex gap-2">
-                        <button type="submit" disabled={paying} className="flex-1 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 px-3 py-2 text-xs font-bold text-white shadow-lg shadow-violet-500/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70">
-                          {paying ? 'Processing...' : 'Pay'}
-                        </button>
-                        <button 
-                          type="button"
-                          onClick={() => setShowAlternativePayment(false)}
-                          className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    </form>
-                  )}
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Questions about your sessions? Contact your admin at info@skillbridgetutors.com.
+                  </p>
                 </div>
               )}
 

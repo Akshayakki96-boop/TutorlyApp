@@ -214,6 +214,20 @@ const ROUTES = [
     description: 'Discover how to learn maths online with SkillBridge Tutors through one-to-one lessons, expert guidance and tailored practice to improve skills and boost confidence.',
     canonical: `${BASE}/blogs/learn-maths-online-personalised-tutoring/`,
   },
+  {
+    route: '/blogs/online-maths-tutoring-difficult-concepts-easier',
+    title: 'How Online Maths Tutoring Can Make Difficult Maths Concepts Easier to Understand',
+    description: 'Discover how online maths tutoring makes difficult concepts easier to understand through personalised lessons, expert guidance, interactive learning, and regular practice.',
+    keywords: 'online maths tutoring, GCSE maths online learning, personalised maths lessons, online maths tutor',
+    canonical: `${BASE}/blogs/online-maths-tutoring-difficult-concepts-easier/`,
+  },
+  {
+    route: '/blogs/a-level-maths-tuition-tackle-challenging-topics',
+    title: 'A Level Maths Tuition: How to Tackle the Most Challenging Maths Topics',
+    description: 'Explore how A Level Maths tuition helps students tackle challenging topics, improve problem-solving skills, build confidence, and achieve better exam results.',
+    keywords: 'A Level Maths tuition, A-Level maths tutor, challenging A Level maths topics, problem-solving, exam preparation',
+    canonical: `${BASE}/blogs/a-level-maths-tuition-tackle-challenging-topics/`,
+  },
 ]
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -231,7 +245,7 @@ function escHtml(str) {
     .replace(/>/g, '&gt;')
 }
 
-function patchMeta(html, { title, description, canonical }) {
+function patchMeta(html, { title, description, keywords, canonical }) {
   html = html.replace(/<title>[^<]*<\/title>/, `<title>${escHtml(title)}</title>`)
 
   if (/<meta\s+name="description"[^>]*>/.test(html)) {
@@ -241,6 +255,17 @@ function patchMeta(html, { title, description, canonical }) {
     )
   } else {
     html = html.replace('</head>', `  <meta name="description" content="${escHtml(description)}">\n</head>`)
+  }
+
+  if (keywords) {
+    if (/\<meta\s+name="keywords"[^>]*>/.test(html)) {
+      html = html.replace(
+        /<meta\s+name="keywords"[^>]*>/,
+        `<meta name="keywords" content="${escHtml(keywords)}">`
+      )
+    } else {
+      html = html.replace('</head>', `  <meta name="keywords" content="${escHtml(keywords)}">\n</head>`)
+    }
   }
 
   if (/<link\s+rel="canonical"[^>]*>/.test(html)) {

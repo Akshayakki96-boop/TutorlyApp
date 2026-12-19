@@ -106,6 +106,20 @@ const ROUTES = [
     canonical: `${BASE}/blogs/online-mathematics-tutors-and-courses-smarter-way-to-learn-maths`,
   },
   {
+    route: '/blogs/online-maths-tutoring-difficult-concepts-easier',
+    title: 'How Online Maths Tutoring Can Make Difficult Maths Concepts Easier to Understand',
+    description: 'Discover how online maths tutoring makes difficult concepts easier to understand through personalised lessons, expert guidance, interactive learning, and regular practice.',
+    keywords: 'online maths tutoring, GCSE maths online learning, personalised maths lessons, online maths tutor',
+    canonical: `${BASE}/blogs/online-maths-tutoring-difficult-concepts-easier`,
+  },
+  {
+    route: '/blogs/a-level-maths-tuition-tackle-challenging-topics',
+    title: 'A Level Maths Tuition: How to Tackle the Most Challenging Maths Topics',
+    description: 'Explore how A Level Maths tuition helps students tackle challenging topics, improve problem-solving skills, build confidence, and achieve better exam results.',
+    keywords: 'A Level Maths tuition, A-Level maths tutor, challenging A Level maths topics, problem-solving, exam preparation',
+    canonical: `${BASE}/blogs/a-level-maths-tuition-tackle-challenging-topics`,
+  },
+  {
     route: '/blogs/maths-without-mental-blocks',
     title: 'Maths Without Mental Blocks Build a Better Learning Routine',
     description: 'Build a simple learning routine with maths tuition online, personalised lessons, and regular practice to boost confidence, overcome challenges, and improve maths skills.',
@@ -130,7 +144,7 @@ function escHtml(str) {
     .replace(/>/g, '&gt;')
 }
 
-function injectMeta(html, { title, description, route }) {
+function injectMeta(html, { title, description, keywords, route }) {
   const normalizedRoute = route === '/' ? '/' : route.replace(/\/+$/, '')
   const canonical = `${BASE}${normalizedRoute}`
   let result = html
@@ -143,6 +157,20 @@ function injectMeta(html, { title, description, route }) {
     /<meta\s+name="description"[^>]*>/,
     `<meta name="description" content="${escHtml(description)}">`
   )
+
+  if (keywords) {
+    if (/<meta\s+name="keywords"[^>]*>/.test(result)) {
+      result = result.replace(
+        /<meta\s+name="keywords"[^>]*>/,
+        `<meta name="keywords" content="${escHtml(keywords)}">`
+      )
+    } else {
+      result = result.replace(
+        '</head>',
+        `    <meta name="keywords" content="${escHtml(keywords)}">\n</head>`
+      )
+    }
+  }
 
   // Inject / replace canonical <link>
   if (canonical) {

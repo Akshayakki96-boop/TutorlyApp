@@ -2,7 +2,8 @@ import { BLOGS } from './blogsData'
 
 const BLOG_BUCKETS = {
   'A Level Maths': [
-    'a-level-maths-problem-solving-tuition'
+    'a-level-maths-problem-solving-tuition',
+    'a-level-maths-tuition-tackle-challenging-topics'
   ],
   'GCSE and A Level Maths': [
     'gcse-a-level-maths-online-tuition',
@@ -24,7 +25,8 @@ const BLOG_BUCKETS = {
   'Maths Online': [
     'learn-maths-online-personalised-tutoring',
     'mathematics-online-classes-build-study-habits',
-    'online-mathematics-tutors-and-courses-smarter-way-to-learn-maths'
+    'online-mathematics-tutors-and-courses-smarter-way-to-learn-maths',
+    'online-maths-tutoring-difficult-concepts-easier'
   ],
   'Maths Tutor': [
     'better-results-maths-tuition-private-maths-tutor',

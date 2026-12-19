@@ -6,6 +6,7 @@ import FAQAccordion from '../components/FAQAccordion'
 import SchemaMarkup from '../components/SchemaMarkup'
 import { createBlogSchema } from '../data/pageSchemas'
 import { getSimilarBlogs } from '../data/similarBlogs'
+import { setPageMeta } from '../lib/metaTagManager'
 
 export default function BlogDetail() {
   const { slug } = useParams()
@@ -14,25 +15,20 @@ export default function BlogDetail() {
 
   useEffect(() => {
     if (!post) return
-
-    document.title = post.metaTitle || post.title
-
-    let metaDescription = document.querySelector('meta[name="description"]')
-    if (!metaDescription) {
-      metaDescription = document.createElement('meta')
-      metaDescription.setAttribute('name', 'description')
-      document.head.appendChild(metaDescription)
-    }
-
-    metaDescription.setAttribute('content', post.metaDescription || post.excerpt)
-
-    let canonical = document.querySelector('link[rel="canonical"]')
-    if (!canonical) {
-      canonical = document.createElement('link')
-      canonical.setAttribute('rel', 'canonical')
-      document.head.appendChild(canonical)
-    }
-    canonical.setAttribute('href', `https://skillbridgetutors.com/blogs/${post.slug}/`)
+    const canonicalUrl = `https://skillbridgetutors.com/blogs/${post.slug}/`
+    setPageMeta({
+      title: post.metaTitle || post.title,
+      description: post.metaDescription || post.excerpt,
+      canonicalUrl,
+      keywords: post.metaKeywords || null,
+      ogTitle: post.metaTitle || post.title,
+      ogDescription: post.metaDescription || post.excerpt,
+      ogImage: `https://skillbridgetutors.com${post.image}`,
+      ogUrl: canonicalUrl,
+      twitterTitle: post.metaTitle || post.title,
+      twitterDescription: post.metaDescription || post.excerpt,
+      twitterImage: `https://skillbridgetutors.com${post.image}`
+    })
   }, [post])
 
   if (!post) {

@@ -157,4 +157,15 @@
     <priority>0.6</priority>
   </url>
 
+  <url>
+    <loc>https://skillbridgetutors.com/blogs/online-maths-tutoring-difficult-concepts-easier/</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://skillbridgetutors.com/blogs/a-level-maths-tuition-tackle-challenging-topics/</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
 </urlset>

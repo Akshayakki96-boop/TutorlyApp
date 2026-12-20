@@ -74,6 +74,32 @@ export default function Footer() {
               <p className="text-slate-400 text-sm leading-relaxed">
                 Connecting students with expert tutors for online Maths tuition across the UK.
               </p>
+              <div className="flex items-center gap-3 mt-5" aria-label="SkillBridge social media">
+                <a
+                  href="https://www.instagram.com/skillbridge_tutors"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Follow SkillBridge Tutors on Instagram"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-700 text-slate-300 transition-colors hover:border-pink-500 hover:bg-pink-500/10 hover:text-pink-400"
+                >
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="5" />
+                    <circle cx="12" cy="12" r="4" />
+                    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                  </svg>
+                </a>
+                <a
+                  href="https://www.youtube.com/channel/UCMdk0Qp-nYmfo7BUexyCDRg"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Visit SkillBridge Tutors on YouTube"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-700 text-slate-300 transition-colors hover:border-red-500 hover:bg-red-500/10 hover:text-red-400"
+                >
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z" />
+                  </svg>
+                </a>
+              </div>
             </div>
 
             {/* Quick links */}

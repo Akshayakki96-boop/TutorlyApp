@@ -55,7 +55,7 @@ export default function TeacherAvailability() {
       })
 
       // Add the new slot to the list
-      setAvailability([...availability, response])
+      setAvailability(current => [...current, response])
       setSuccess('Availability slot added successfully!')
       setSelectedDay(null)
 
@@ -69,6 +69,11 @@ export default function TeacherAvailability() {
   }
 
   async function handleDeleteSlot(slotId) {
+    if (!/^[1-9]\d*$/.test(String(slotId ?? ''))) {
+      setError('This availability slot has no valid ID. Refresh the page and try again.')
+      return
+    }
+
     try {
       setSubmitting(true)
       setError('')
@@ -78,7 +83,7 @@ export default function TeacherAvailability() {
       })
 
       // Remove the slot from the list
-      setAvailability(availability.filter(slot => slot.id !== slotId))
+      setAvailability(current => current.filter(slot => String(slot.availabilityId) !== String(slotId)))
       setSuccess('Availability slot deleted successfully!')
 
       // Clear success message after 3 seconds

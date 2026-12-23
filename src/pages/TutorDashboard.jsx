@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { apiRequest } from '../lib/apiClient'
 import { clearTeacherAuth } from '../lib/authStorage'
 import { useAutoDismiss } from '../lib/useAutoDismiss'
+import { getApiBaseUrl } from '../lib/apiClient'
+import { getTeacherToken } from '../lib/authStorage'
 
 export default function TutorDashboard() {
   const navigate = useNavigate()
@@ -10,6 +12,12 @@ export default function TutorDashboard() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [selectedSessionId, setSelectedSessionId] = useState(null)
+  const [homework, setHomework] = useState([])
+  const [homeworkStudents, setHomeworkStudents] = useState([])
+  const [homeworkLoading, setHomeworkLoading] = useState(false)
+  const [homeworkForm, setHomeworkForm] = useState({ studentId: '', title: '', description: '', dueDate: '', file: null })
+  const [feedback, setFeedback] = useState({})
+  const [homeworkSuccess, setHomeworkSuccess] = useState('')
   useAutoDismiss(error, () => setError(''))
 
   useEffect(() => {
@@ -26,6 +34,92 @@ export default function TutorDashboard() {
       })
     return () => { alive = false }
   }, [])
+
+  useEffect(() => {
+    loadHomework()
+  }, [])
+
+  async function loadHomework() {
+    setHomeworkLoading(true)
+    try {
+      const [assignments, students] = await Promise.all([
+        apiRequest('/api/homework/teacher'),
+        apiRequest('/api/homework/teacher/students'),
+      ])
+      setHomework(Array.isArray(assignments) ? assignments : [])
+      setHomeworkStudents(Array.isArray(students) ? students : [])
+    } catch (err) {
+      setError(err.message || 'Unable to load homework.')
+    } finally {
+      setHomeworkLoading(false)
+    }
+  }
+
+  async function assignHomework(event) {
+    event.preventDefault()
+    setError('')
+    setHomeworkSuccess('')
+
+    if (!homeworkForm.studentId || !homeworkForm.title || !homeworkForm.file) {
+      setError('Select a student, enter a title and choose a PDF file.')
+      return
+    }
+
+    const formData = new FormData()
+    formData.append('studentId', homeworkForm.studentId)
+    formData.append('title', homeworkForm.title)
+    if (homeworkForm.description) formData.append('description', homeworkForm.description)
+    if (homeworkForm.dueDate) formData.append('dueDate', homeworkForm.dueDate)
+    formData.append('file', homeworkForm.file)
+
+    try {
+      setHomeworkLoading(true)
+      await apiRequest('/api/homework/assign', { method: 'POST', body: formData })
+      setHomeworkForm({ studentId: '', title: '', description: '', dueDate: '', file: null })
+      event.target.reset?.()
+      setHomeworkSuccess('Homework assigned successfully.')
+      await loadHomework()
+    } catch (err) {
+      setError(err.message || 'Unable to assign homework.')
+    } finally {
+      setHomeworkLoading(false)
+    }
+  }
+
+  async function downloadHomework(path, fileName) {
+    try {
+      const response = await fetch(`${getApiBaseUrl()}${path}`, {
+        headers: { Authorization: `Bearer ${getTeacherToken()}` },
+      })
+      if (!response.ok) throw new Error('Unable to download the requested PDF.')
+      const blob = await response.blob()
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = fileName
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.URL.revokeObjectURL(url)
+    } catch (err) {
+      setError(err.message || 'Unable to download PDF.')
+    }
+  }
+
+  async function reviewHomework(homeworkId) {
+    setError('')
+    setHomeworkSuccess('')
+    try {
+      await apiRequest(`/api/homework/${homeworkId}/review`, {
+        method: 'POST',
+        body: JSON.stringify({ feedback: feedback[homeworkId] || '' }),
+      })
+      setHomeworkSuccess('Homework marked as reviewed.')
+      await loadHomework()
+    } catch (err) {
+      setError(err.message || 'Unable to review homework.')
+    }
+  }
 
   const schedule = dashboard?.todaysSchedule || []
   const selectedSession = schedule.find((session) => (session.bookingId ?? session.classId) === selectedSessionId) || schedule[0]
@@ -52,9 +146,6 @@ export default function TutorDashboard() {
                 className="btn-outline-white text-xs sm:text-sm py-2 sm:py-2.5 px-3 sm:px-5 w-full sm:w-auto"
               >
                 📅 Set Availability
-              </button>
-              <button className="btn-outline-white text-xs sm:text-sm py-2 sm:py-2.5 px-3 sm:px-5 w-full sm:w-auto">
-                Mark Attendance
               </button>
               <button 
                 onClick={handleLogout}
@@ -170,14 +261,6 @@ export default function TutorDashboard() {
                       <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Resources</p>
                       <p className="mt-2 text-sm font-medium text-blue-600 dark:text-blue-300">—</p>
                     </div>
-                    {selectedSession.meetingLink && <a
-                      href={selectedSession.meetingLink}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-2 inline-flex items-center justify-center rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
-                    >
-                      Open class
-                    </a>}
                   </div>
                 </div>
                 )}
@@ -238,13 +321,111 @@ export default function TutorDashboard() {
               <h2 className="font-heading font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                 <span className="text-lg">📝</span> Assignment Review
               </h2>
+              {homeworkSuccess && (
+                <p className="mb-4 rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300">{homeworkSuccess}</p>
+              )}
+
+              <form onSubmit={assignHomework} className="mb-6 space-y-3">
+                <select
+                  value={homeworkForm.studentId}
+                  onChange={(event) => setHomeworkForm((current) => ({ ...current, studentId: event.target.value }))}
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800"
+                  required
+                >
+                  <option value="">Select assigned student</option>
+                  {homeworkStudents.map((student) => (
+                    <option key={student.id} value={student.id}>{student.fullName}</option>
+                  ))}
+                </select>
+                <input
+                  value={homeworkForm.title}
+                  onChange={(event) => setHomeworkForm((current) => ({ ...current, title: event.target.value }))}
+                  placeholder="Homework title"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800"
+                  required
+                />
+                <textarea
+                  value={homeworkForm.description}
+                  onChange={(event) => setHomeworkForm((current) => ({ ...current, description: event.target.value }))}
+                  placeholder="Instructions"
+                  rows={3}
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800"
+                />
+                <input
+                  type="date"
+                  value={homeworkForm.dueDate}
+                  onChange={(event) => setHomeworkForm((current) => ({ ...current, dueDate: event.target.value }))}
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800"
+                />
+                <input
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  onChange={(event) => setHomeworkForm((current) => ({ ...current, file: event.target.files?.[0] || null }))}
+                  className="w-full text-xs"
+                  required
+                />
+                <button
+                  type="submit"
+                  disabled={homeworkLoading}
+                  className="w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-60"
+                >
+                  {homeworkLoading ? 'Saving...' : 'Assign Homework'}
+                </button>
+              </form>
+
               <div className="space-y-3">
-                {schedule.filter((session) => session.meetingLink).map((session) => (
-                  <a key={session.bookingId ?? session.classId} href={session.meetingLink} target="_blank" rel="noreferrer" className="block rounded-xl bg-slate-50 p-3 text-xs font-semibold text-blue-600 dark:bg-slate-700/50 dark:text-blue-300">
-                {session.studentName} · {session.subject}
-                  </a>
+                {homework.map((item) => (
+                  <article key={item.homeworkId} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="text-sm font-bold text-slate-900 dark:text-white">{item.title}</p>
+                        <p className="text-xs text-slate-500">{item.studentName} · Due {item.dueDate ? new Date(item.dueDate).toLocaleDateString() : 'No deadline'}</p>
+                      </div>
+                      <span className="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-700 dark:bg-slate-700 dark:text-slate-200">{item.status}</span>
+                    </div>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => downloadHomework(`/api/homework/${item.homeworkId}/download`, item.originalFileName)}
+                        className="rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-50"
+                      >
+                        Download worksheet
+                      </button>
+                      {item.submission && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => downloadHomework(`/api/homework/${item.homeworkId}/submission/download`, item.submission.originalFileName)}
+                            className="rounded-lg border border-emerald-200 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+                          >
+                            Download submission
+                          </button>
+                          {item.status !== 'Reviewed' && (
+                            <button
+                              type="button"
+                              onClick={() => reviewHomework(item.homeworkId)}
+                              className="rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-violet-700"
+                            >
+                              Mark reviewed
+                            </button>
+                          )}
+                        </>
+                      )}
+                    </div>
+                    {item.submission && (
+                      <textarea
+                        value={feedback[item.homeworkId] ?? item.submission.teacherFeedback ?? ''}
+                        onChange={(event) => setFeedback((current) => ({ ...current, [item.homeworkId]: event.target.value }))}
+                        placeholder="Feedback for student"
+                        rows={2}
+                        className="mt-3 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs dark:border-slate-600 dark:bg-slate-800"
+                      />
+                    )}
+                  </article>
                 ))}
-                {!schedule.some((session) => session.meetingLink) && <p className="text-sm text-slate-500">No class links available.</p>}
+                {!homeworkLoading && !homework.length && (
+                  <p className="text-sm text-slate-500">No homework assigned yet.</p>
+                )}
               </div>
             </div>
           </div>

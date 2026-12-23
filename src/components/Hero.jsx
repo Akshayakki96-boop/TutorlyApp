@@ -69,17 +69,8 @@ export default function Hero() {
               One Step at a Time
             </h1>
 
-            <p className="text-lg sm:text-xl text-white/80 leading-relaxed mb-4 max-w-lg">
-              Every child learns differently. That's why maths tuition at SkillBridge Tutors starts with the student, not a fixed lesson plan. SkillBridge Tutors is a UK-based online tuition platform supporting children from Year 1 through to Year 10 and GCSE.
-            </p>
-
-            {/* Price badge */}
-            <div className="inline-flex items-center gap-2 bg-green-500/20 border border-green-400/30 backdrop-blur-sm px-5 py-2.5 rounded-full mb-8">
-              <span className="text-green-300 text-lg font-bold">💷 Sessions starting from £8.00 per session</span>
-            </div>
-
             {/* CTAs */}
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-3 mb-6">
               <button
                 onClick={scrollToForm}
                 className="btn-primary text-base py-3.5 px-8 animate-blink"
@@ -92,6 +83,15 @@ export default function Hero() {
               >
                 Explore Courses
               </button>
+            </div>
+
+            <p className="text-lg sm:text-xl text-white/80 leading-relaxed mb-4 max-w-lg">
+              Every child learns differently. That's why maths tuition at SkillBridge Tutors starts with the student, not a fixed lesson plan. SkillBridge Tutors is a UK-based online tuition platform supporting children from Year 1 through to Year 10 and GCSE.
+            </p>
+
+            {/* Price badge */}
+            <div className="inline-flex items-center gap-2 bg-green-500/20 border border-green-400/30 backdrop-blur-sm px-5 py-2.5 rounded-full mb-8">
+              <span className="text-green-300 text-lg font-bold">💷 Sessions starting from £8.00 per session</span>
             </div>
 
             {/* Trust row */}

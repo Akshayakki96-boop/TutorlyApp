@@ -59,7 +59,7 @@ export default function AdminDashboard() {
         <StatCard label="Demo Bookings" value={loading ? '...' : stats.bookings} tone="indigo" />
       </div>
 
-      <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+      <div className="mt-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
         <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-blue-50 to-blue-100 p-4 sm:p-5">
           <h2 className="text-base sm:text-lg font-bold text-blue-900">📅 Create New Class</h2>
           <p className="mt-2 text-sm text-blue-800">Search for available teachers and schedule classes</p>
@@ -79,6 +79,17 @@ export default function AdminDashboard() {
             className="mt-4 w-full sm:w-auto inline-flex items-center justify-center sm:justify-start gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm sm:text-base font-semibold text-white hover:bg-amber-700 transition-colors"
           >
             📋 View & Reschedule Classes
+          </button>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-teal-50 to-emerald-100 p-4 sm:p-5">
+          <h2 className="text-base sm:text-lg font-bold text-teal-900">🎓 Manage Students</h2>
+          <p className="mt-2 text-sm text-teal-800">View student records and update their profile details</p>
+          <button
+            onClick={() => navigate('/admin/students')}
+            className="mt-4 w-full sm:w-auto inline-flex items-center justify-center sm:justify-start gap-2 rounded-lg bg-teal-700 px-4 py-2 text-sm sm:text-base font-semibold text-white hover:bg-teal-800 transition-colors"
+          >
+            👥 View Students
           </button>
         </div>
       </div>

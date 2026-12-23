@@ -26,8 +26,6 @@ export default function AdminAssignClass() {
   const [startDate, setStartDate] = useState(getTodayOrNextDayOfWeek(dayOfWeek || 1))
   const [students, setStudents] = useState([])
   const [selectedStudentId, setSelectedStudentId] = useState('')
-  const [meetingLink, setMeetingLink] = useState('')
-  const [meetingLinkAuto, setMeetingLinkAuto] = useState(true)
   const [recurrencePattern] = useState('Weekly')
   const [notes, setNotes] = useState('')
 
@@ -102,11 +100,6 @@ export default function AdminAssignClass() {
       return false
     }
 
-    if (!meetingLinkAuto && !meetingLink) {
-      setError('Please enter a meeting link or enable auto-generation')
-      return false
-    }
-
     return true
   }
 
@@ -134,7 +127,6 @@ export default function AdminAssignClass() {
         startTime: formatDateTime(startDate, startTime),
         endTime: formatDateTime(startDate, endTime),
         recurrencePattern,
-        meetingLink: meetingLinkAuto ? null : meetingLink,
         notes: notes?.trim() || undefined,
       }
 
@@ -144,11 +136,6 @@ export default function AdminAssignClass() {
       })
 
       setSuccess('Class created successfully! Redirecting to admin dashboard...')
-
-      // Show the meeting link if auto-generated
-      if (response.meetingLink) {
-        console.log('Meeting link created:', response.meetingLink)
-      }
 
       setTimeout(() => {
         navigate('/admin')
@@ -343,46 +330,6 @@ export default function AdminAssignClass() {
                     </p>
                   </div>
 
-                  {/* Meeting Link */}
-                  <div>
-                    <div className="flex items-center gap-2 mb-3">
-                      <input
-                        id="autoMeetingLink"
-                        type="checkbox"
-                        checked={meetingLinkAuto}
-                        onChange={e => setMeetingLinkAuto(e.target.checked)}
-                        className="w-4 h-4 border-slate-300 rounded text-blue-600 focus:ring-blue-500 dark:border-slate-600 dark:bg-slate-700 dark:text-blue-400"
-                      />
-                      <label htmlFor="autoMeetingLink" className="text-sm font-semibold text-slate-900 dark:text-white">
-                        Auto-generate Meeting Link (Jitsi)
-                      </label>
-                    </div>
-
-                    {!meetingLinkAuto && (
-                      <div>
-                        <label htmlFor="meetingLink" className="block text-sm font-semibold text-slate-900 dark:text-white mb-2">
-                          Meeting Link *
-                        </label>
-                        <input
-                          id="meetingLink"
-                          type="url"
-                          placeholder="https://meet.jitsi.com/..."
-                          value={meetingLink}
-                          onChange={e => setMeetingLink(e.target.value)}
-                          className="w-full px-4 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:focus:ring-blue-400"
-                        />
-                      </div>
-                    )}
-
-                    {meetingLinkAuto && (
-                      <div className="p-3 rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800">
-                        <p className="text-xs text-green-700 dark:text-green-300">
-                          <span className="font-semibold">✓ Meeting link will be generated automatically</span>
-                          <br />A Jitsi room will be created and shared with both teacher and student.
-                        </p>
-                      </div>
-                    )}
-                  </div>
 
                   {/* Recurrence - Read Only */}
                   <div>

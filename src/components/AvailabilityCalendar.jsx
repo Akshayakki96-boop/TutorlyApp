@@ -81,7 +81,7 @@ export default function AvailabilityCalendar({ availability = [], onSelectDay, o
                     <div className="space-y-2">
                       {slots.map(slot => (
                         <div
-                          key={slot.id}
+                          key={slot.availabilityId}
                           className="flex items-center justify-between p-3 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600"
                         >
                           <div className="flex items-center gap-2">
@@ -94,7 +94,7 @@ export default function AvailabilityCalendar({ availability = [], onSelectDay, o
                           </div>
                           <button
                             type="button"
-                            onClick={() => handleDeleteClick(slot.id)}
+                            onClick={() => handleDeleteClick(slot.availabilityId)}
                             disabled={loading}
                             className="text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 disabled:opacity-50 transition-colors p-1.5"
                             title="Delete slot"

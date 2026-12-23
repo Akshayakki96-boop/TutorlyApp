@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { apiRequest } from '../lib/apiClient'
-import { clearStudentAuth, getStudentUser } from '../lib/authStorage'
+import { clearStudentAuth, getStudentToken, getStudentUser } from '../lib/authStorage'
+import { getApiBaseUrl } from '../lib/apiClient'
 import { openRazorpayCheckout } from '../lib/razorpayClient'
 import { PAYMENT_CURRENCY, PAYMENT_PACKAGES, findPaymentPackage } from '../data/paymentPackages'
 import { useAutoDismiss } from '../lib/useAutoDismiss'
@@ -17,6 +18,10 @@ export default function StudentDashboard() {
   const [paying, setPaying] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [homework, setHomework] = useState([])
+  const [homeworkLoading, setHomeworkLoading] = useState(false)
+  const [submissionFiles, setSubmissionFiles] = useState({})
+  const [submissionComments, setSubmissionComments] = useState({})
   useAutoDismiss(error, () => setError(''))
   useAutoDismiss(success, () => setSuccess(''))
 
@@ -41,6 +46,61 @@ export default function StudentDashboard() {
 
     return () => { alive = false }
   }, [])
+
+  useEffect(() => {
+    loadHomework()
+  }, [])
+
+  async function loadHomework() {
+    setHomeworkLoading(true)
+    try {
+      const result = await apiRequest('/api/homework/student')
+      setHomework(Array.isArray(result) ? result : [])
+    } catch (err) {
+      setError(err.message || 'Unable to load homework.')
+    } finally {
+      setHomeworkLoading(false)
+    }
+  }
+
+  async function downloadHomework(path, fileName) {
+    try {
+      const response = await fetch(`${getApiBaseUrl()}${path}`, {
+        headers: { Authorization: `Bearer ${getStudentToken()}` },
+      })
+      if (!response.ok) throw new Error('Unable to download the requested PDF.')
+      const blob = await response.blob()
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = fileName
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.URL.revokeObjectURL(url)
+    } catch (err) {
+      setError(err.message || 'Unable to download PDF.')
+    }
+  }
+
+  async function submitHomework(homeworkId, file, comments) {
+    if (!file) {
+      setError('Choose a completed PDF file.')
+      return
+    }
+    setError('')
+    setSuccess('')
+    const formData = new FormData()
+    formData.append('file', file)
+    if (comments) formData.append('studentComments', comments)
+    try {
+      await apiRequest(`/api/homework/${homeworkId}/submit`, { method: 'POST', body: formData })
+      setSuccess('Completed homework uploaded successfully.')
+      await loadHomework()
+    } catch (err) {
+      setError(err.message || 'Unable to upload completed homework.')
+    }
+  }
 
   async function loadPayments(studentId) {
     setLoadingPayments(true)
@@ -241,21 +301,67 @@ export default function StudentDashboard() {
             <section className="card p-6">
               <div className="mb-5 flex items-center justify-between">
                 <h2 className="text-xl font-black text-slate-900 dark:text-white">Assignments</h2>
-                <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-bold text-violet-700">Updated</span>
+                <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-bold text-violet-700">{homework.length} items</span>
               </div>
 
               <div className="space-y-3">
-                {(dashboard?.todaysClasses || []).map((item) => (
-                  <div key={item.classId} className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-700 dark:bg-slate-800/60">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 text-lg dark:bg-amber-900/30">📄</div>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold text-slate-800 dark:text-slate-100">{item.subject} class</p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">{item.teacherName} · {item.recurrencePattern || item.status}</p>
+                {homework.map((item) => (
+                  <article key={item.homeworkId} className="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-700 dark:bg-slate-800/60">
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-lg dark:bg-amber-900/30">📄</div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-bold text-slate-800 dark:text-slate-100">{item.title}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          Assigned by {item.teacherName} · Due {item.dueDate ? new Date(item.dueDate).toLocaleDateString() : 'No deadline'}
+                        </p>
+                        {item.submission?.submissionDate && (
+                          <p className="mt-1 text-xs text-slate-500">Submitted {new Date(item.submission.submissionDate).toLocaleString()}</p>
+                        )}
+                        {item.submission?.teacherFeedback && (
+                          <p className="mt-2 rounded-lg bg-violet-50 px-2 py-1.5 text-xs text-violet-700 dark:bg-violet-900/20 dark:text-violet-300">
+                            Feedback: {item.submission.teacherFeedback}
+                          </p>
+                        )}
+                      </div>
+                      <span className="rounded-full bg-violet-100 px-2.5 py-1 text-[10px] font-bold text-violet-700 dark:bg-violet-900/30 dark:text-violet-300">{item.status}</span>
                     </div>
-                    {item.meetingLink && <a href={item.meetingLink} target="_blank" rel="noreferrer" className="text-xs font-bold text-blue-600">Join</a>}
-                  </div>
+
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => downloadHomework(`/api/homework/${item.homeworkId}/download`, item.originalFileName)}
+                        className="rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-50"
+                      >
+                        Download worksheet
+                      </button>
+                    </div>
+
+                    {item.status !== 'Reviewed' && (
+                      <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+                        <input
+                          type="file"
+                          accept="application/pdf,.pdf"
+                          onChange={(event) => setSubmissionFiles((current) => ({ ...current, [item.homeworkId]: event.target.files?.[0] || null }))}
+                          className="min-w-0 text-xs"
+                        />
+                        <input
+                          value={submissionComments[item.homeworkId] || ''}
+                          onChange={(event) => setSubmissionComments((current) => ({ ...current, [item.homeworkId]: event.target.value }))}
+                          placeholder="Optional comments"
+                          className="rounded-lg border border-slate-300 px-3 py-2 text-xs dark:border-slate-600 dark:bg-slate-800"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => submitHomework(item.homeworkId, submissionFiles[item.homeworkId], submissionComments[item.homeworkId])}
+                          className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-700"
+                        >
+                          {item.submission ? 'Replace submission' : 'Upload completed'}
+                        </button>
+                      </div>
+                    )}
+                  </article>
                 ))}
-                {!dashboard?.todaysClasses?.length && <p className="text-sm text-slate-500">No classes today.</p>}
+                {!homeworkLoading && !homework.length && <p className="text-sm text-slate-500">No homework assigned yet.</p>}
               </div>
             </section>
           </div>
@@ -344,7 +450,6 @@ export default function StudentDashboard() {
             <section className="card p-6">
               <h2 className="text-xl font-black text-slate-900 dark:text-white">Quick actions</h2>
               <div className="mt-4 grid gap-3">
-                <a href="mailto:info@skillbridgetutors.com" className="rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-700 hover:bg-blue-100 dark:border-blue-900/60 dark:bg-blue-900/20 dark:text-blue-200">📧 Contact admin via email</a>
                 <Link to="/courses" className="rounded-2xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm font-semibold text-violet-700 hover:bg-violet-100 dark:border-violet-900/60 dark:bg-violet-900/20 dark:text-violet-200">Browse courses</Link>
               </div>
             </section>

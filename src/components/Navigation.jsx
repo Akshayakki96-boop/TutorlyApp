@@ -9,7 +9,6 @@ const NAV_LINKS = [
   { label: 'Course Fees', href: '/course-fees', page: null, newTab: true },
   { label: 'Courses',     href: '/courses',    page: null, newTab: true },
   { label: 'Blogs',       href: '/blogs',      page: null, newTab: true },
-  { label: 'Contact Us',  href: '/contact',    page: null, newTab: true },
 ]
 
 const DASHBOARD_LINKS = [
@@ -24,7 +23,6 @@ export default function Navigation() {
   const [isScrolled,  setIsScrolled]  = useState(false)
   const [showDropdown, setShowDropdown] = useState(false)
   const [showLearnDropdown, setShowLearnDropdown] = useState(false)
-  const [showPortalDropdown, setShowPortalDropdown] = useState(false)
   const [showMobilePortalDropdown, setShowMobilePortalDropdown] = useState(false)
   const location  = useLocation()
   const navigate  = useNavigate()
@@ -32,7 +30,6 @@ export default function Navigation() {
   const servicesRef = useRef(null)
   const learnRef = useRef(null)
   const portalRef = useRef(null)
-  const desktopPortalRef = useRef(null)
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 20)
@@ -40,7 +37,7 @@ export default function Navigation() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  useEffect(() => { setIsOpen(false); setShowPortalDropdown(false); setShowMobilePortalDropdown(false); setShowDropdown(false); setShowLearnDropdown(false) }, [location])
+  useEffect(() => { setIsOpen(false); setShowMobilePortalDropdown(false); setShowDropdown(false); setShowLearnDropdown(false) }, [location])
 
   useEffect(() => {
     function handleClickOutside(e) {
@@ -77,25 +74,6 @@ export default function Navigation() {
   }, [showLearnDropdown])
 
   useEffect(() => {
-    function handleDesktopPortalClickOutside(e) {
-      const insideDesktop = desktopPortalRef.current?.contains(e.target)
-      if (!insideDesktop) {
-        setShowPortalDropdown(false)
-      }
-    }
-
-    if (showPortalDropdown) {
-      document.addEventListener('mousedown', handleDesktopPortalClickOutside)
-      document.addEventListener('touchstart', handleDesktopPortalClickOutside)
-    }
-
-    return () => {
-      document.removeEventListener('mousedown', handleDesktopPortalClickOutside)
-      document.removeEventListener('touchstart', handleDesktopPortalClickOutside)
-    }
-  }, [showPortalDropdown])
-
-  useEffect(() => {
     function handleMobilePortalClickOutside(e) {
       const insideMobile = portalRef.current?.contains(e.target)
       if (!insideMobile) {
@@ -126,15 +104,6 @@ export default function Navigation() {
       el?.scrollIntoView({ behavior: 'smooth' })
     } else {
       navigate('/' + link.href)
-    }
-  }
-
-  function handleBookDemo() {
-    setIsOpen(false)
-    if (isHome) {
-      document.querySelector('#booking-team-section')?.scrollIntoView({ behavior: 'smooth' })
-    } else {
-      navigate('/#booking-team-section')
     }
   }
 
@@ -253,9 +222,9 @@ export default function Navigation() {
                     ? 'text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-slate-800'
                     : 'text-white/90 hover:text-white hover:bg-white/10'
                 }`}
-                title="Learning Tools"
+                title="Practice & Quizzes"
               >
-                🎓 Learn
+                Practice & Quizzes
               </button>
 
               <div className={`absolute right-0 mt-2 w-56 rounded-lg shadow-lg ring-1 ring-slate-200 dark:ring-slate-800 bg-white dark:bg-slate-900 overflow-hidden transition-transform duration-150 ${showLearnDropdown ? 'scale-100 opacity-100' : 'scale-95 opacity-0 pointer-events-none'}`}
@@ -276,43 +245,6 @@ export default function Navigation() {
                 </button>
               </div>
             </div>
-
-            {/* Divider */}
-            <div className={`h-5 w-px ${isScrolled || !isHome ? 'bg-slate-300 dark:bg-slate-700' : 'bg-white/20'}`}></div>
-
-            {/* Social links */}
-            <a
-              href="https://www.instagram.com/skillbridge_tutors"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Follow SkillBridge Tutors on Instagram"
-              className={`p-1.5 rounded transition-colors ${
-                isScrolled || !isHome
-                  ? 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-pink-500'
-                  : 'text-white/80 hover:text-white hover:bg-white/10'
-              }`}
-            >
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <rect x="3" y="3" width="18" height="18" rx="5" />
-                <circle cx="12" cy="12" r="4" />
-                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
-              </svg>
-            </a>
-            <a
-              href="https://www.youtube.com/channel/UCMdk0Qp-nYmfo7BUexyCDRg"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Visit SkillBridge Tutors on YouTube"
-              className={`p-1.5 rounded transition-colors ${
-                isScrolled || !isHome
-                  ? 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-red-600'
-                  : 'text-white/80 hover:text-white hover:bg-white/10'
-              }`}
-            >
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z" />
-              </svg>
-            </a>
 
             {/* Theme toggle */}
             <button
@@ -335,30 +267,18 @@ export default function Navigation() {
               )}
             </button>
 
-            <div className="relative" ref={desktopPortalRef}>
-              <button
-                onClick={() => setShowPortalDropdown(p => !p)}
-                className="inline-flex items-center justify-center rounded-full border border-white/80 bg-white px-3.5 py-2 text-sm font-bold text-slate-900 shadow-[0_10px_24px_rgba(15,23,42,0.2)] transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-blue-700 dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
-                aria-label="Open the portal menu"
-                aria-haspopup="true"
-                aria-expanded={showPortalDropdown}
-              >
-                Login
-              </button>
-
-              <div className={`absolute right-0 z-50 mt-2 w-36 overflow-hidden rounded-lg bg-white shadow-lg ring-1 ring-slate-200 transition-transform duration-150 dark:bg-slate-900 dark:ring-slate-800 ${showPortalDropdown ? 'scale-100 opacity-100' : 'pointer-events-none scale-95 opacity-0'}`}>
-                <Link to="/student/login" onClick={() => setShowPortalDropdown(false)} className="block px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">Student</Link>
-                <Link to="/teacher/login" onClick={() => setShowPortalDropdown(false)} className="block px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">Teacher</Link>
-                <div className="h-px bg-slate-200 dark:bg-slate-700 my-1" />
-                <Link to="/teacher/apply" onClick={() => setShowPortalDropdown(false)} className="block px-4 py-2.5 text-sm text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-slate-700/50 font-medium">💼 Apply as Teacher</Link>
-              </div>
-            </div>
-            <button
-              onClick={handleBookDemo}
-              className="btn-primary text-sm py-1.5 px-4 animate-blink"
+            <Link
+              to="/student/login"
+              className="inline-flex items-center justify-center whitespace-nowrap rounded-full border border-white/80 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-sm transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
             >
-              Book Free Demo
-            </button>
+              Student Login
+            </Link>
+            <Link
+              to="/teacher/apply"
+              className="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-blue-700 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+            >
+              Become a Tutor
+            </Link>
           </div>
 
           {/* ── Mobile Controls ── */}
@@ -375,10 +295,8 @@ export default function Navigation() {
               </button>
 
               <div className={`absolute right-0 z-50 mt-2 w-36 overflow-hidden rounded-lg bg-white shadow-lg ring-1 ring-slate-200 transition-transform duration-150 dark:bg-slate-900 dark:ring-slate-800 ${showMobilePortalDropdown ? 'scale-100 opacity-100' : 'pointer-events-none scale-95 opacity-0'}`}>
-                <Link to="/student/login" onClick={() => setShowMobilePortalDropdown(false)} className="block px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">Student</Link>
-                <Link to="/teacher/login" onClick={() => setShowMobilePortalDropdown(false)} className="block px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">Teacher</Link>
-                <div className="h-px bg-slate-200 dark:bg-slate-700 my-1" />
-                <Link to="/teacher/apply" onClick={() => setShowMobilePortalDropdown(false)} className="block px-4 py-2.5 text-sm text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-slate-700/50 font-medium">💼 Apply as Teacher</Link>
+                <Link to="/student/login" onClick={() => setShowMobilePortalDropdown(false)} className="block whitespace-nowrap px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">Student Login</Link>
+                <Link to="/teacher/apply" onClick={() => setShowMobilePortalDropdown(false)} className="block whitespace-nowrap px-4 py-2.5 text-sm font-medium text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-slate-700/50">Become a Tutor</Link>
               </div>
             </div>
             <button
@@ -471,7 +389,7 @@ export default function Navigation() {
 
           {/* Mobile Learn Menu */}
           <div className="space-y-2 border-t border-slate-100 dark:border-slate-800 pt-3 mt-3">
-            <p className="px-4 py-2 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Learning Tools</p>
+            <p className="px-4 py-2 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Practice &amp; Quizzes</p>
             <button
               onClick={() => { navigate('/daily-math-facts'); setIsOpen(false) }}
               className="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
@@ -486,39 +404,6 @@ export default function Navigation() {
             </button>
           </div>
 
-          <div className="flex items-center gap-3 border-t border-slate-100 dark:border-slate-800 pt-4 mt-3 px-4">
-            <a
-              href="https://www.instagram.com/skillbridge_tutors"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Follow SkillBridge Tutors on Instagram"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition-colors hover:border-pink-500 hover:text-pink-500 dark:border-slate-700 dark:text-slate-300"
-            >
-              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <rect x="3" y="3" width="18" height="18" rx="5" />
-                <circle cx="12" cy="12" r="4" />
-                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
-              </svg>
-            </a>
-            <a
-              href="https://www.youtube.com/channel/UCMdk0Qp-nYmfo7BUexyCDRg"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Visit SkillBridge Tutors on YouTube"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition-colors hover:border-red-500 hover:text-red-500 dark:border-slate-700 dark:text-slate-300"
-            >
-              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z" />
-              </svg>
-            </a>
-          </div>
-
-          <button
-            onClick={handleBookDemo}
-            className="w-full mt-4 btn-primary justify-center"
-          >
-            Book Free Demo
-          </button>
         </div>
       </div>
     </header>

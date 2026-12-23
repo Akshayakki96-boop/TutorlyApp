@@ -12,11 +12,26 @@ const API_BASE_URL = (envApiBaseUrl
 export async function apiRequest(path, options = {}) {
   // Student/payment routes must prefer the student token so a stale admin
   // session in the same browser doesn't get sent instead.
-  const isStudentRoute = path.startsWith('/api/student') || path.startsWith('/api/payments')
-  const isTeacherRoute = path.startsWith('/api/teacher') || path.startsWith('/api/teachers/dashboard')
+  const isStudentRoute =
+    path.startsWith('/api/student') ||
+    path.startsWith('/api/students') ||
+    path.startsWith('/api/payments')
+  const isHomeworkTeacherRoute =
+    path.startsWith('/api/homework/teacher') ||
+    path.startsWith('/api/homework/assign') ||
+    /\/api\/homework\/\d+\/(submission\/download|review)/.test(path)
+  const isHomeworkStudentRoute =
+    path.startsWith('/api/homework/student') ||
+    /\/api\/homework\/\d+\/(download|submit|submission)$/.test(path)
+  const isTeacherRoute =
+    path.startsWith('/api/teacher') ||
+    path.startsWith('/api/teachers/dashboard') ||
+    isHomeworkTeacherRoute
+  const isStudentRouteResolved =
+    isStudentRoute || isHomeworkStudentRoute
   const token = isTeacherRoute
     ? getTeacherToken() || getStudentToken() || getToken()
-    : isStudentRoute
+    : isStudentRouteResolved
     ? getStudentToken() || getToken()
     : getToken() || getStudentToken()
   const headers = {

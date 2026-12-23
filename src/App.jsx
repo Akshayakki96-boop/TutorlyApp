@@ -52,6 +52,7 @@ const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'))
 const AdminLeads = lazy(() => import('./pages/admin/AdminLeads'))
 const AdminLeadDetail = lazy(() => import('./pages/admin/AdminLeadDetail'))
 const AdminTeachers = lazy(() => import('./pages/admin/AdminTeachers'))
+const AdminStudents = lazy(() => import('./pages/admin/AdminStudents'))
 const AdminFindTeachers = lazy(() => import('./pages/admin/AdminFindTeachers'))
 const AdminAssignClass = lazy(() => import('./pages/admin/AdminAssignClass'))
 const AdminClassesManager = lazy(() => import('./pages/admin/AdminClassesManager'))
@@ -152,6 +153,7 @@ function AppShell() {
               <Route path="/admin/leads" element={<AdminLeads />} />
               <Route path="/admin/leads/:id" element={<AdminLeadDetail />} />
               <Route path="/admin/teachers" element={<AdminTeachers />} />
+              <Route path="/admin/students" element={<AdminStudents />} />
               <Route path="/admin/schedule/find-teachers" element={<AdminFindTeachers />} />
               <Route path="/admin/schedule/assign-class" element={<AdminAssignClass />} />
               <Route path="/admin/schedule/classes" element={<AdminClassesManager />} />

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { apiRequest } from '../../lib/apiClient'
 import { clearAuth } from '../../lib/authStorage'
 import { useAutoDismiss } from '../../lib/useAutoDismiss'
+import TwelveHourTimePicker from '../../components/TwelveHourTimePicker'
 
 const DAYS_OF_WEEK = {
   0: 'Sunday',
@@ -24,6 +25,7 @@ export default function AdminClassesManager() {
   const [rescheduleData, setRescheduleData] = useState({ startTime: '', endTime: '', reason: '' })
   const [rescheduling, setRescheduling] = useState(false)
   const [recordingSessionClassId, setRecordingSessionClassId] = useState(null)
+  const [cancellingClassId, setCancellingClassId] = useState(null)
   useAutoDismiss(error, () => setError(''))
   useAutoDismiss(success, () => setSuccess(''))
 
@@ -143,6 +145,36 @@ export default function AdminClassesManager() {
       setError(err.message || 'Failed to record this completed session.')
     } finally {
       setRecordingSessionClassId(null)
+    }
+  }
+
+  async function handleCancelClass(classItem) {
+    const classId = classItem.classId || classItem.id
+    if (!Number.isSafeInteger(Number(classId)) || Number(classId) <= 0) {
+      setError('This class has no valid ID and cannot be cancelled.')
+      return
+    }
+
+    if (!window.confirm('Cancel this class and its recurring schedule? The class and completed-session history will remain in the records.')) {
+      return
+    }
+
+    try {
+      setCancellingClassId(classId)
+      setError('')
+      await apiRequest(`/api/admin/scheduling/regular-classes/${classId}/cancel`, {
+        method: 'PUT',
+      })
+      setClasses((current) => current.map((item) =>
+        (item.classId || item.id) === classId
+          ? { ...item, status: 'Cancelled' }
+          : item
+      ))
+      setSuccess('Class cancelled. Its record and attendance history have been retained.')
+    } catch (err) {
+      setError(err.message || 'Failed to cancel this class.')
+    } finally {
+      setCancellingClassId(null)
     }
   }
 
@@ -303,21 +335,11 @@ export default function AdminClassesManager() {
                             {formatDate(classItem.startTime)}
                           </p>
                         </div>
-                        {classItem.meetingLink && (
-                          <a
-                            href={classItem.meetingLink}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 text-sm text-blue-600 dark:text-blue-400 hover:underline"
-                          >
-                            🎥 Join Meeting
-                          </a>
-                        )}
                       </div>
                     </div>
                   </div>
 
-                  <div className="mt-6 flex flex-col sm:flex-row gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
+                  <div className="mt-6 flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
                     <button
                       onClick={() => handleRecordCompletedSession(classItem)}
                       disabled={
@@ -330,26 +352,35 @@ export default function AdminClassesManager() {
                     >
                       {recordingSessionClassId === (classItem.classId || classItem.id)
                         ? 'Recording...'
+                        : classItem.status === 'Cancelled'
+                          ? 'Class cancelled'
                         : classItem.status === 'Completed'
                           ? 'Class ended'
                           : '✓ Record completed session'}
                     </button>
                     <button
                       onClick={() => openRescheduleModal(classItem)}
-                      className="flex-1 px-4 py-2 rounded-lg bg-amber-600 text-white font-medium hover:bg-amber-700 transition-colors text-sm"
+                      disabled={classItem.status === 'Cancelled' || classItem.status === 'Completed'}
+                      className="flex-1 min-w-[180px] px-4 py-2 rounded-lg bg-amber-600 text-white font-medium hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm"
                     >
                       🔄 Reschedule
                     </button>
                     <button
-                      onClick={() => {
-                        if (classItem.meetingLink) {
-                          window.open(classItem.meetingLink, '_blank')
-                        }
-                      }}
-                      disabled={!classItem.meetingLink}
-                      className="flex-1 px-4 py-2 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm"
+                      type="button"
+                      onClick={() => handleCancelClass(classItem)}
+                      disabled={
+                        cancellingClassId === (classItem.classId || classItem.id) ||
+                        classItem.status === 'Cancelled' ||
+                        classItem.status === 'Completed' ||
+                        new Date(classItem.startTime) <= new Date()
+                      }
+                      className="flex-1 min-w-[180px] px-4 py-2 rounded-lg bg-rose-600 text-white font-medium hover:bg-rose-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm"
                     >
-                      📹 View Meeting
+                      {cancellingClassId === (classItem.classId || classItem.id)
+                        ? 'Cancelling...'
+                        : classItem.status === 'Cancelled'
+                          ? 'Class cancelled'
+                          : 'Cancel Class'}
                     </button>
                   </div>
                 </div>
@@ -388,14 +419,12 @@ export default function AdminClassesManager() {
                   <label htmlFor="startTime" className="block text-sm font-semibold text-slate-900 dark:text-white mb-2">
                     Start Time *
                   </label>
-                  <input
+                  <TwelveHourTimePicker
                     id="startTime"
-                    type="time"
                     value={rescheduleData.startTime}
-                    onChange={e =>
-                      setRescheduleData(prev => ({ ...prev, startTime: e.target.value }))
+                    onChange={value =>
+                      setRescheduleData(prev => ({ ...prev, startTime: value }))
                     }
-                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:focus:ring-blue-400"
                   />
                 </div>
 
@@ -403,14 +432,12 @@ export default function AdminClassesManager() {
                   <label htmlFor="endTime" className="block text-sm font-semibold text-slate-900 dark:text-white mb-2">
                     End Time *
                   </label>
-                  <input
+                  <TwelveHourTimePicker
                     id="endTime"
-                    type="time"
                     value={rescheduleData.endTime}
-                    onChange={e =>
-                      setRescheduleData(prev => ({ ...prev, endTime: e.target.value }))
+                    onChange={value =>
+                      setRescheduleData(prev => ({ ...prev, endTime: value }))
                     }
-                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:focus:ring-blue-400"
                   />
                 </div>
 

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import TeacherSuggestionList from '../../components/TeacherSuggestionList'
 import { apiRequest } from '../../lib/apiClient'
 import { clearAuth } from '../../lib/authStorage'
+import TwelveHourTimePicker from '../../components/TwelveHourTimePicker'
 import { useAutoDismiss } from '../../lib/useAutoDismiss'
 
 const DAYS_OF_WEEK = [
@@ -202,12 +203,10 @@ export default function AdminFindTeachers() {
                     <label htmlFor="startTime" className="block text-sm font-semibold text-slate-900 dark:text-white mb-2">
                       Start Time *
                     </label>
-                    <input
+                    <TwelveHourTimePicker
                       id="startTime"
-                      type="time"
                       value={startTime}
-                      onChange={e => setStartTime(e.target.value)}
-                      className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:focus:ring-blue-400"
+                      onChange={setStartTime}
                     />
                   </div>
 
@@ -215,12 +214,10 @@ export default function AdminFindTeachers() {
                     <label htmlFor="endTime" className="block text-sm font-semibold text-slate-900 dark:text-white mb-2">
                       End Time *
                     </label>
-                    <input
+                    <TwelveHourTimePicker
                       id="endTime"
-                      type="time"
                       value={endTime}
-                      onChange={e => setEndTime(e.target.value)}
-                      className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:focus:ring-blue-400"
+                      onChange={setEndTime}
                     />
                   </div>
 

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useAutoDismiss } from '../lib/useAutoDismiss'
+import TwelveHourTimePicker from './TwelveHourTimePicker'
 
 const DAYS_OF_WEEK = [
   { name: 'Sunday', value: 0 },
@@ -82,12 +83,10 @@ export default function TimeSlotForm({ dayOfWeek, onSubmit, onCancel, loading = 
             <label htmlFor="startTime" className="block text-sm font-semibold text-slate-900 dark:text-white mb-2">
               Start Time
             </label>
-            <input
+            <TwelveHourTimePicker
               id="startTime"
-              type="time"
               value={startTime}
-              onChange={e => setStartTime(e.target.value)}
-              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:focus:ring-blue-400"
+              onChange={setStartTime}
             />
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Operating hours: 06:00 - 22:00</p>
           </div>
@@ -96,12 +95,10 @@ export default function TimeSlotForm({ dayOfWeek, onSubmit, onCancel, loading = 
             <label htmlFor="endTime" className="block text-sm font-semibold text-slate-900 dark:text-white mb-2">
               End Time
             </label>
-            <input
+            <TwelveHourTimePicker
               id="endTime"
-              type="time"
               value={endTime}
-              onChange={e => setEndTime(e.target.value)}
-              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:focus:ring-blue-400"
+              onChange={setEndTime}
             />
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Must be after start time</p>
           </div>

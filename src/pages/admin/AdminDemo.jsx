@@ -164,7 +164,7 @@ export default function AdminDemo() {
       return
     }
 
-    const headers = ['bookingId', 'studentName', 'studentEmail', 'status', 'startTime', 'endTime', 'teacherName', 'meetingLink']
+    const headers = ['bookingId', 'studentName', 'studentEmail', 'status', 'startTime', 'endTime', 'teacherName']
     const csvRows = [headers].concat(
       rows.map((booking) => {
         const bookingId = getValue(booking, ['bookingId', 'id', 'BookingId', 'Id'], '')
@@ -174,9 +174,7 @@ export default function AdminDemo() {
         const startTime = getValue(booking, ['startTime', 'StartTime'], '')
         const endTime = getValue(booking, ['endTime', 'EndTime'], '')
         const teacher = getValue(booking, ['teacherName', 'teacher', 'TeacherName', 'Teacher'], '')
-        const meetingLink = getValue(booking, ['meetingLink', 'meetingUrl', 'MeetingLink', 'MeetingUrl'], '')
-
-        return [bookingId, studentName, email, status, startTime, endTime, teacher, meetingLink]
+        return [bookingId, studentName, email, status, startTime, endTime, teacher]
           .map((value) => `"${String(value ?? '').replace(/"/g, '""')}"`)
           .join(',')
       })
@@ -456,8 +454,6 @@ export default function AdminDemo() {
       const startTime = getValue(booking, ['startTime', 'StartTime'], '')
       const endTime = getValue(booking, ['endTime', 'EndTime'], '')
       const teacher = getValue(booking, ['teacherName', 'teacher', 'TeacherName', 'Teacher'])
-      const meetingLink = getValue(booking, ['meetingLink', 'meetingUrl', 'MeetingLink', 'MeetingUrl'], '')
-
       return {
         id: String(bookingId),
         bookingId: String(bookingId),
@@ -467,7 +463,6 @@ export default function AdminDemo() {
         startTime,
         endTime,
         teacher: String(teacher),
-        meetingLink: String(meetingLink),
       }
     })
   }, [filteredBookings])
@@ -546,18 +541,6 @@ export default function AdminDemo() {
       ),
     },
     { field: 'teacher', headerName: 'Teacher', flex: 1, minWidth: 150 },
-    {
-      field: 'meetingLink',
-      headerName: 'Meeting Link',
-      flex: 1,
-      minWidth: 120,
-      sortable: false,
-      renderCell: (params) => params.row.meetingLink ? (
-        <a href={String(params.row.meetingLink)} target="_blank" rel="noreferrer" className="font-semibold text-blue-700 underline">
-          Open
-        </a>
-      ) : '-',
-    },
     {
       field: 'actions',
       headerName: 'Actions',

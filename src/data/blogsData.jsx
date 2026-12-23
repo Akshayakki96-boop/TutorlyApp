@@ -2779,8 +2779,8 @@ export const BLOGS = [
             "text": "GCSE maths online learning can strengthen earlier skills needed for advanced study, including algebra, graphs, equations and trigonometry. For students moving to A Level, "
           },
           {
-            "text": "A level maths tuition",
-            "href": "https://skillbridgetutors.com/maths-a-level-tutor/"
+            "text": "maths tuition",
+            "href": "https://skillbridgetutors.com/maths-tutor/"
           },
           {
             "text": " can offer focused explanations, guided practice and feedback on individual gaps. Good support develops independent thinking. Practice between lessons remains essential."

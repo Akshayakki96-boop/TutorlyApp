@@ -15,7 +15,7 @@ export default function TutorDashboard() {
   const [homework, setHomework] = useState([])
   const [homeworkStudents, setHomeworkStudents] = useState([])
   const [homeworkLoading, setHomeworkLoading] = useState(false)
-  const [homeworkForm, setHomeworkForm] = useState({ studentId: '', title: '', description: '', dueDate: '', file: null })
+  const [homeworkForm, setHomeworkForm] = useState({ studentId: '', title: '', description: '', file: null })
   const [feedback, setFeedback] = useState({})
   const [homeworkSuccess, setHomeworkSuccess] = useState('')
   useAutoDismiss(error, () => setError(''))
@@ -69,13 +69,12 @@ export default function TutorDashboard() {
     formData.append('studentId', homeworkForm.studentId)
     formData.append('title', homeworkForm.title)
     if (homeworkForm.description) formData.append('description', homeworkForm.description)
-    if (homeworkForm.dueDate) formData.append('dueDate', homeworkForm.dueDate)
     formData.append('file', homeworkForm.file)
 
     try {
       setHomeworkLoading(true)
       await apiRequest('/api/homework/assign', { method: 'POST', body: formData })
-      setHomeworkForm({ studentId: '', title: '', description: '', dueDate: '', file: null })
+      setHomeworkForm({ studentId: '', title: '', description: '', file: null })
       event.target.reset?.()
       setHomeworkSuccess('Homework assigned successfully.')
       await loadHomework()
@@ -352,12 +351,6 @@ export default function TutorDashboard() {
                   className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800"
                 />
                 <input
-                  type="date"
-                  value={homeworkForm.dueDate}
-                  onChange={(event) => setHomeworkForm((current) => ({ ...current, dueDate: event.target.value }))}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800"
-                />
-                <input
                   type="file"
                   accept="application/pdf,.pdf"
                   onChange={(event) => setHomeworkForm((current) => ({ ...current, file: event.target.files?.[0] || null }))}
@@ -379,7 +372,7 @@ export default function TutorDashboard() {
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <p className="text-sm font-bold text-slate-900 dark:text-white">{item.title}</p>
-                        <p className="text-xs text-slate-500">{item.studentName} · Due {item.dueDate ? new Date(item.dueDate).toLocaleDateString() : 'No deadline'}</p>
+                        <p className="text-xs text-slate-500">{item.studentName}</p>
                       </div>
                       <span className="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-700 dark:bg-slate-700 dark:text-slate-200">{item.status}</span>
                     </div>

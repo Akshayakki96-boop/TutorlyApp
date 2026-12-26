@@ -311,9 +311,7 @@ export default function StudentDashboard() {
                       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-lg dark:bg-amber-900/30">📄</div>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-bold text-slate-800 dark:text-slate-100">{item.title}</p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
-                          Assigned by {item.teacherName} · Due {item.dueDate ? new Date(item.dueDate).toLocaleDateString() : 'No deadline'}
-                        </p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">Assigned by {item.teacherName}</p>
                         {item.submission?.submissionDate && (
                           <p className="mt-1 text-xs text-slate-500">Submitted {new Date(item.submission.submissionDate).toLocaleString()}</p>
                         )}

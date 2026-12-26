@@ -280,26 +280,6 @@ export default function StudentDashboard() {
 
             <section className="card p-6">
               <div className="mb-5 flex items-center justify-between">
-                <h2 className="text-xl font-black text-slate-900 dark:text-white">Progress overview</h2>
-                <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">82% avg</span>
-              </div>
-
-              <div className="space-y-5">
-                {(dashboard?.pastClasses || []).map((row) => (
-                  <div key={row.subject}>
-                    <div className="mb-2 flex items-center justify-between text-sm font-semibold text-slate-700 dark:text-slate-200">
-                      <span>{row.subject} · {row.teacherName}</span>
-                      <span>{row.status}</span>
-                    </div>
-                    <p className="text-xs text-slate-500">{new Date(row.startTime).toLocaleString()}</p>
-                  </div>
-                ))}
-                {!dashboard?.pastClasses?.length && <p className="text-sm text-slate-500">No past classes yet.</p>}
-              </div>
-            </section>
-
-            <section className="card p-6">
-              <div className="mb-5 flex items-center justify-between">
                 <h2 className="text-xl font-black text-slate-900 dark:text-white">Assignments</h2>
                 <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-bold text-violet-700">{homework.length} items</span>
               </div>
